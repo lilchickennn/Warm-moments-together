@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>深刻對話卡牌｜雙人互動測試版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       全域基礎設定與四大視覺主題變數
+       ========================================= */
+    :root {
+      --font-main: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* 首頁中性質感主題 */
+    body[data-theme="home"] {
+      --bg-main: #f8f6f2;
+      --text-main: #1f2937;
+      --text-sub: #6b7280;
+      --surface: #ffffff;
+      --surface-border: #e5e7eb;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --accent-text: #92400e;
+    }
+
+    /* 主題 1：深刻地認識一個人 2（溫暖米白 × 琥珀金 × 深灰） */
+    body[data-theme="mtw2"] {
+      --bg-main: #f7f3eb;
+      --text-main: #27272a;
+      --text-sub: #71717a;
+      --surface: #ffffff;
+      --surface-border: #e7dfd1;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: #fef3c7;
+      --accent-text: #92400e;
+      --card-back: linear-gradient(145deg, #27272a 0%, #3f3f46 55%, #78350f 100%);
+      --card-front: #ffffff;
+      --card-front-border: #e7dfd1;
+      --card-shadow: 0 18px 38px -12px rgba(120, 53, 15, 0.18);
+    }
+
+    /* 主題 2：深刻地愛上一個人（浪漫玫瑰粉 × 勃艮第酒紅 × 奶油白） */
+    body[data-theme="mtl"] {
+      --bg-main: #fdf5f6;
+      --text-main: #4c0519;
+      --text-sub: #881337;
+      --surface: #ffffff;
+      --surface-border: #fecdd3;
+      --accent: #9f1239;
+      --accent-hover: #881337;
+      --accent-soft: #ffe4e6;
+      --accent-text: #9f1239;
+      --card-back: linear-gradient(145deg, #881337 0%, #be123c 55%, #e11d48 100%);
+      --card-front: #fffdfd;
+      --card-front-border: #fecdd3;
+      --card-shadow: 0 18px 38px -12px rgba(159, 18, 57, 0.2);
+    }
+
+    /* 主題 3：深夜對話限定版（深午夜藍紫 × 霓虹玫瑰金） */
+    body[data-theme="afterdark"] {
+      --bg-main: #0c0918;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --surface: #18122b;
+      --surface-border: #312554;
+      --accent: #f472b6;
+      --accent-hover: #ec4899;
+      --accent-soft: rgba(244, 114, 182, 0.16);
+      --accent-text: #fbcfe8;
+      --card-back: linear-gradient(145deg, #1e133b 0%, #3b1d5e 55%, #831843 100%);
+      --card-front: linear-gradient(160deg, #1b1433 0%, #120d24 100%);
+      --card-front-border: #4c2a69;
+      --card-shadow: 0 20px 45px -10px rgba(244, 114, 182, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100dvh;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .surface-box {
+      background-color: var(--surface);
+      border: 1px solid var(--surface-border);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* =========================================
+       3D 翻牌動畫
+       ========================================= */
+    .card-scene {
+      perspective: 1200px;
+      width: 100%;
+      height: 350px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    .card-back {
+      background: var(--card-back);
+      color: #ffffff;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .card-front {
+      background: var(--card-front);
+      border: 1.5px solid var(--card-front-border);
+      transform: rotateY(180deg);
+      justify-content: space-between;
+    }
+
+    @keyframes cardPop {
+      0% { transform: rotateY(180deg) scale(0.95); opacity: 0.7; }
+      100% { transform: rotateY(180deg) scale(1); opacity: 1; }
+    }
+    .card-pop {
+      animation: cardPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: toastIn 0.22s ease forwards;
+    }
+  </style>
+</head>
+<body data-theme="home">
+  <div id="app" class="max-w-[480px] mx-auto min-h-[100dvh] flex flex-col px-4 pt-4 pb-8 relative">
+
+    <!-- =========================================
+         1. 首頁視圖：三大主分類卡片
+         ========================================= -->
+    <section id="view-home" class="flex-1 flex flex-col">
+      <header class="flex items-center justify-between mb-6">
+        <div>
+          <span class="text-xs font-bold tracking-widest uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">雙人互動測試版</span>
+          <h1 class="text-2xl font-black mt-2 tracking-tight text-gray-900">深刻對話卡牌</h1>
+          <p class="text-xs text-gray-500 mt-1">挑一款今晚想聊的主題，把手機放中間開始吧</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openCustomModal()" title="新增自訂題目" class="w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-lg font-bold text-gray-700 active:scale-95 transition">＋</button>
+          <button onclick="openFavModal()" title="我的收藏" class="w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-base active:scale-95 transition relative">
+            ❤️
+            <span class="fav-badge hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 三張大型分類卡片 -->
+      <div class="flex flex-col gap-4 flex-1">
+        <!-- 分類 1：深刻地認識一個人 2 -->
+        <button onclick="enterDeck('mtw2')" class="text-left rounded-3xl p-5 bg-[#f7f3eb] border-2 border-[#e7dfd1] shadow-md hover:shadow-lg active:scale-[0.98] transition relative overflow-hidden">
+          <div class="flex items-start justify-between">
+            <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">★ 4 大星級 ＋ 道具卡</span>
+            <span class="text-2xl">✨</span>
+          </div>
+          <h2 class="text-xl font-black text-zinc-800 mt-3">深刻地認識一個人 2</h2>
+          <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">從生活觀點、趣味探索一路聊到人生哲學。內建「反轉、指定、跳過」三張道具卡，讓對談更有火花。</p>
+          <div class="mt-4 flex items-center justify-between text-xs font-bold text-amber-800">
+            <span id="home-count-mtw2">38 題深度題庫</span>
+            <span>進入牌堆 →</span>
+          </div>
+        </button>
+
+        <!-- 分類 2：深刻地愛上一個人 -->
+        <button onclick="enterDeck('mtl')" class="text-left rounded-3xl p-5 bg-[#fdf5f6] border-2 border-[#fecdd3] shadow-md hover:shadow-lg active:scale-[0.98] transition relative overflow-hidden">
+          <div class="flex items-start justify-between">
+            <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-900">♥ 4 大愛心 ＋ 自由挑題</span>
+            <span class="text-2xl">💌</span>
+          </div>
+          <h2 class="text-xl font-black text-rose-950 mt-3">深刻地愛上一個人</h2>
+          <p class="text-xs text-rose-900/75 mt-1.5 leading-relaxed">專為情侶設計的情感升溫卡牌。涵蓋心動回憶、愛情觀、愛的語言與未來信任，支援盲抽與自由挑題。</p>
+          <div class="mt-4 flex items-center justify-between text-xs font-bold text-rose-800">
+            <span id="home-count-mtl">40 題情感題庫</span>
+            <span>進入牌堆 →</span>
+          </div>
+        </button>
+
+        <!-- 分類 3：深夜對話限定版 -->
+        <button onclick="requestAfterDark()" class="text-left rounded-3xl p-5 bg-gradient-to-br from-[#18122b] via-[#22153d] to-[#3b1538] border-2 border-[#4c2a69] shadow-lg hover:shadow-xl active:scale-[0.98] transition relative overflow-hidden">
+          <div class="flex items-start justify-between">
+            <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/30">🔞 18+ 階梯式升溫</span>
+            <span class="text-2xl">🌙</span>
+          </div>
+          <h2 class="text-xl font-black text-white mt-3">深夜對話限定版</h2>
+          <p class="text-xs text-purple-200/80 mt-1.5 leading-relaxed">關燈後專屬的暗黑模式。以安全、成熟、無壓力的方式，從微醺暖身一路探索彼此的私密想像與渴望。</p>
+          <div class="mt-4 flex items-center justify-between text-xs font-bold text-pink-300">
+            <span id="home-count-afterdark">30 題深夜題庫</span>
+            <span>進入牌堆 →</span>
+          </div>
+        </button>
+      </div>
+
+      <footer class="mt-6 text-center text-[11px] text-gray-400">
+        本測試版為原創延伸題庫與互動模擬，支援離線收藏與自訂題目
+      </footer>
+    </section>
+
+    <!-- =========================================
+         2. 遊玩視圖
+         ========================================= -->
+    <section id="view-play" class="hidden flex-1 flex flex-col">
+      <!-- 頂部導覽列 -->
+      <header class="flex items-center justify-between mb-3">
+        <button onclick="goHome()" class="surface-box px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+          ← 首頁
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="openCustomModal()" title="新增自訂題目" class="surface-box w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold active:scale-95 transition">＋</button>
+          <button onclick="openFavModal()" title="我的收藏" class="surface-box w-9 h-9 rounded-full flex items-center justify-center text-sm active:scale-95 transition relative">
+            ❤️
+            <span class="fav-badge hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+          </button>
+          <button onclick="openRulesModal()" title="玩法說明" class="surface-box w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold active:scale-95 transition">?</button>
+        </div>
+      </header>
+
+      <!-- 快速切換三款卡牌 -->
+      <nav class="surface-box p-1 rounded-2xl grid grid-cols-3 gap-1 mb-3">
+        <button onclick="enterDeck('mtw2')" id="tab-mtw2" class="py-2 px-1 rounded-xl text-xs font-bold transition text-center">認識一個人 2</button>
+        <button onclick="enterDeck('mtl')" id="tab-mtl" class="py-2 px-1 rounded-xl text-xs font-bold transition text-center">愛上一個人</button>
+        <button onclick="requestAfterDark()" id="tab-afterdark" class="py-2 px-1 rounded-xl text-xs font-bold transition text-center">深夜限定 18+</button>
+      </nav>
+
+      <!-- 子分類（等級）選擇列 -->
+      <div id="level-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2">
+        <!-- 由 JS 動態生成 -->
+      </div>
+
+      <!-- 專屬機制控制列 A：《認識 2》玩家回合與道具卡 -->
+      <div id="panel-mtw2" class="hidden surface-box rounded-2xl p-3 mb-3">
+        <div class="flex items-center justify-between mb-2">
+          <button onclick="openPlayerModal()" class="text-xs font-bold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="mtw2-turn-label">目前回合：玩家 A</span>
+            <span class="opacity-50 text-[11px]">✎ 改名</span>
+          </button>
+          <button onclick="toggleTurn()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 active:scale-95 transition">
+            換人回答 ⇄
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="prop-reverse" onclick="useProp('reverse')" class="py-2 px-1 rounded-xl border text-xs font-bold flex flex-col items-center gap-0.5 transition active:scale-95">
+            <span>🔄 反轉卡</span>
+            <span class="text-[10px] opacity-75 prop-status">可使用</span>
+          </button>
+          <button id="prop-assign" onclick="useProp('assign')" class="py-2 px-1 rounded-xl border text-xs font-bold flex flex-col items-center gap-0.5 transition active:scale-95">
+            <span>👉 指定卡</span>
+            <span class="text-[10px] opacity-75 prop-status">可使用</span>
+          </button>
+          <button id="prop-skip" onclick="useProp('skip')" class="py-2 px-1 rounded-xl border text-xs font-bold flex flex-col items-center gap-0.5 transition active:scale-95">
+            <span>⏭️ 跳過卡</span>
+            <span class="text-[10px] opacity-75 prop-status">可使用</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 專屬機制控制列 B：《愛上》盲抽 / 自由挑題切換 -->
+      <div id="panel-mtl" class="hidden surface-box rounded-2xl p-2 mb-3 flex items-center justify-between">
+        <span class="text-xs font-bold pl-2 opacity-80">遊玩模式</span>
+        <div class="flex gap-1 bg-rose-50 p-1 rounded-xl">
+          <button id="btn-mode-draw" onclick="setMtlMode('draw')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🎲 盲抽模式</button>
+          <button id="btn-mode-pick" onclick="setMtlMode('pick')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">📋 自由挑題</button>
+        </div>
+      </div>
+
+      <!-- 專屬機制控制列 C：《深夜限定》階梯升溫進度條 -->
+      <div id="panel-afterdark" class="hidden surface-box rounded-2xl p-3 mb-3">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-pink-300" id="ad-stage-text">🌡️ 升溫進度：Stage 1 微醺暖身</span>
+          <span class="text-[11px] text-purple-300" id="ad-percent-text">33%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-purple-950 overflow-hidden">
+          <div id="ad-progress-bar" class="h-full bg-gradient-to-r from-purple-400 via-pink-400 to-rose-500 transition-all duration-500" style="width: 33%"></div>
+        </div>
+      </div>
+
+      <!-- 牌堆狀態列（剩餘張數 + 重置） -->
+      <div class="flex items-center justify-between text-xs mb-2 px-1">
+        <span id="deck-counter" class="font-bold opacity-80">剩餘 10 / 10 張</span>
+        <button onclick="resetCurrentLevel()" class="font-bold opacity-75 hover:opacity-100 underline underline-offset-2">
+          重置本層牌堆
+        </button>
+      </div>
+
+      <!-- 主卡片顯示區（盲抽模式） -->
+      <div id="area-card-draw" class="flex-1 flex flex-col justify-center">
+        <div class="card-scene mb-4">
+          <div id="card-inner" class="card-inner" onclick="handleCardClick()">
+            <!-- 卡背 -->
+            <div class="card-face card-back p-6 text-center">
+              <div class="w-16 h-16 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-3xl mb-4 border border-white/25" id="card-back-icon">✨</div>
+              <p class="text-xs tracking-widest uppercase opacity-75 font-bold" id="card-back-subtitle">深刻地認識一個人 2</p>
+              <h3 class="text-xl font-black mt-1" id="card-back-level">★ 一星：生活與日常觀點</h3>
+              <p class="text-xs mt-5 px-4 py-1.5 rounded-full bg-white/15 border border-white/20">點擊卡片翻開題目</p>
+            </div>
+
+            <!-- 卡面 -->
+            <div class="card-face card-front p-5">
+              <!-- 卡面頂部：分類標籤與收藏按鈕 -->
+              <div class="flex items-center justify-between gap-2">
+                <span id="card-front-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full">★ 一星</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="card-custom-tag" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">自訂</span>
+                  <button onclick="event.stopPropagation(); toggleFavoriteCurrent();" id="btn-card-fav" class="w-8 h-8 rounded-full flex items-center justify-center text-base border transition active:scale-90">
+                    🤍
+                  </button>
+                </div>
+              </div>
+
+              <!-- 道具卡狀態提示橫幅（認識 2 專用） -->
+              <div id="card-prop-banner" class="hidden mt-2 px-3 py-1.5 rounded-xl text-xs font-bold text-center bg-amber-100 text-amber-900 border border-amber-300">
+              </div>
+
+              <!-- 題目文字本體 -->
+              <div class="flex-1 flex items-center justify-center py-3 px-1 overflow-y-auto">
+                <p id="card-question-text" class="text-xl font-bold leading-relaxed text-center tracking-wide">
+                  點擊抽一張題目開始你們的對話吧！
+                </p>
+              </div>
+
+              <!-- 卡面底部狀態提示 -->
+              <div class="pt-3 border-t border-black/10 dark:border-white/10 flex items-center justify-between text-xs opacity-75">
+                <span id="card-footer-left">💬 聊完後點下方抽下一張</span>
+                <span id="card-footer-right" class="font-bold">#01</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部主要操作按鈕 -->
+        <div class="flex flex-col gap-2.5">
+          <button id="btn-primary-draw" onclick="drawNextCard()" class="w-full py-4 rounded-2xl text-base font-black text-white shadow-lg active:scale-[0.98] transition" style="background-color: var(--accent);">
+            🎲 抽一張題目
+          </button>
+
+          <!-- 深夜限定專屬輔助按鈕 -->
+          <div id="afterdark-actions" class="hidden grid grid-cols-2 gap-2">
+            <button onclick="skipAfterDarkCard()" class="surface-box py-3 rounded-xl text-xs font-bold active:scale-95 transition">
+              先跳過這題（保留下次）
+            </button>
+            <button onclick="nextAfterDarkStage()" class="py-3 rounded-xl text-xs font-bold bg-pink-500/20 text-pink-200 border border-pink-400/35 active:scale-95 transition">
+              切換下一階段 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 自由挑題清單區（《愛上一個人》專用） -->
+      <div id="area-free-pick" class="hidden flex-1 flex flex-col gap-2.5 overflow-y-auto pb-4">
+        <!-- 由 JS 動態生成題目卡片清單 -->
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================
+       彈窗 1：深夜模式 18+ 確認
+       ========================================= -->
+  <div id="modal-18" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="bg-[#18122b] border border-[#4c2a69] text-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+      <div class="text-4xl mb-3">🔞</div>
+      <h3 class="text-xl font-black text-pink-200">深夜對話限定版</h3>
+      <p class="text-xs text-purple-200/85 mt-2.5 leading-relaxed">
+        本分類包含 18 歲以上情侶專屬的親密感官、私密想像與床事偏好討論。<br/>請確認雙方皆已年滿 18 歲，並在彼此感到安全、自在的氛圍下進行。
+      </p>
+      <div class="mt-6 flex flex-col gap-2.5">
+        <button onclick="confirmAfterDark()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-sm active:scale-95 transition">
+          我們已滿 18 歲，進入深夜模式
+        </button>
+        <button onclick="closeModal('modal-18')" class="w-full py-3 rounded-2xl bg-white/10 text-purple-200 font-bold text-xs active:scale-95 transition">
+          先逛逛其他分類
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       彈窗 2：自由挑題放大閱讀視窗
+       ========================================= -->
+  <div id="modal-pick-view" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="bg-[#fffdfd] border-2 border-rose-200 text-rose-950 rounded-3xl p-6 max-w-sm w-full shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <span id="pick-modal-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">♥ 吸引與悸動</span>
+        <button onclick="closeModal('modal-pick-view')" class="w-8 h-8 rounded-full bg-rose-50 text-rose-800 font-bold">✕</button>
+      </div>
+      <p id="pick-modal-text" class="text-xl font-bold leading-relaxed text-center py-6"></p>
+      <div class="mt-4 pt-3 border-t border-rose-100 flex items-center justify-between">
+        <span class="text-xs font-bold text-rose-700">💬 雙方輪流回答</span>
+        <button id="pick-modal-fav" onclick="toggleFavFromPickModal()" class="px-3 py-1.5 rounded-full bg-rose-50 text-xs font-bold text-rose-700">❤️ 收藏</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       彈窗 3：修改玩家暱稱（認識 2 專用）
+       ========================================= -->
+  <div id="modal-players" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="surface-box rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+      <h3 class="text-lg font-black mb-4">設定雙方暱稱</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold opacity-75">玩家 A 暱稱</label>
+          <input id="input-player-a" type="text" maxlength="10" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm font-bold" placeholder="例如：阿明" />
+        </div>
+        <div>
+          <label class="text-xs font-bold opacity-75">玩家 B 暱稱</label>
+          <input id="input-player-b" type="text" maxlength="10" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm font-bold" placeholder="例如：小美" />
+        </div>
+      </div>
+      <div class="mt-5 flex gap-2">
+        <button onclick="closeModal('modal-players')" class="flex-1 py-2.5 rounded-xl border text-xs font-bold">取消</button>
+        <button onclick="savePlayers()" class="flex-1 py-2.5 rounded-xl text-white text-xs font-bold" style="background-color: var(--accent);">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       彈窗 4：我的收藏夾
+       ========================================= -->
+  <div id="modal-fav" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white text-gray-900 rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-md max-h-[82dvh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <h3 class="text-lg font-black">❤️ 我的收藏題目</h3>
+        <button onclick="closeModal('modal-fav')" class="w-8 h-8 rounded-full bg-gray-100 font-bold text-gray-600">✕</button>
+      </div>
+      <div id="fav-list" class="flex-1 overflow-y-auto py-3 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       彈窗 5：自訂題庫（新增與管理）
+       ========================================= -->
+  <div id="modal-custom" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white text-gray-900 rounded-t-3xl sm:rounded-3xl p-5 w-full max-w-md max-h-[86dvh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <h3 class="text-lg font-black">➕ 新增自訂題目</h3>
+        <button onclick="closeModal('modal-custom')" class="w-8 h-8 rounded-full bg-gray-100 font-bold text-gray-600">✕</button>
+      </div>
+
+      <div class="py-3 space-y-3 border-b border-gray-100">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-bold text-gray-500">選擇卡牌系列</label>
+            <select id="custom-deck-select" onchange="updateCustomLevelOptions()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-gray-200 text-xs font-bold bg-gray-50">
+              <option value="mtw2">深刻地認識一個人 2</option>
+              <option value="mtl">深刻地愛上一個人</option>
+              <option value="afterdark">深夜對話限定版</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-500">選擇對應等級</label>
+            <select id="custom-level-select" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-gray-200 text-xs font-bold bg-gray-50"></select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-500">想問對方的題目內容</label>
+          <textarea id="custom-question-input" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:border-amber-500" placeholder="輸入你想放進牌堆的題目..."></textarea>
+        </div>
+        <button onclick="addCustomQuestion()" class="w-full py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold active:scale-95 transition">
+          加入牌堆並儲存
+        </button>
+      </div>
+
+      <div class="pt-3 flex-1 overflow-y-auto">
+        <p class="text-xs font-bold text-gray-500 mb-2">已新增的自訂題目</p>
+        <div id="custom-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       彈窗 6：玩法說明
+       ========================================= -->
+  <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="bg-white text-gray-900 rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="rules-title" class="text-lg font-black">玩法說明</h3>
+        <button onclick="closeModal('modal-rules')" class="w-8 h-8 rounded-full bg-gray-100 font-bold text-gray-600">✕</button>
+      </div>
+      <div id="rules-body" class="text-xs text-gray-600 space-y-2.5 leading-relaxed"></div>
+      <button onclick="closeModal('modal-rules')" class="mt-5 w-full py-3 rounded-xl bg-gray-900 text-white text-xs font-bold">我知道了</button>
+    </div>
+  </div>
+
+  <!-- Toast 訊息提示 -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-gray-900/95 text-white text-xs font-bold shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    /* =========================================
+       一、完整三款卡牌架構與 108 題原創延伸題庫
+       ========================================= */
+    const DECK_CONFIG = {
+      mtw2: {
+        name: '深刻地認識一個人 2',
+        icon: '✨',
+        levels: [
+          { id: 's1', label: '★ 一星', fullName: '★ 一星：生活與日常觀點' },
+          { id: 's2', label: '★★ 二星', fullName: '★★ 二星：趣味與性格探索' },
+          { id: 's3', label: '★★★ 三星', fullName: '★★★ 三星：內心與人際故事' },
+          { id: 's4', label: '★★★★ 四星', fullName: '★★★★ 四星：人生哲學與價值觀' }
+        ],
+        rules: [
+          '<strong>漸進式抽卡：</strong>建議從一星開始，一人抽一張回答，另一方可以自由追問；氣氛對了就往下一星級邁進。',
+          '<strong>道具卡機制：</strong>每個星級開始時，兩位玩家各自擁有 3 張道具卡（切換新星級會自動重置）：<br/>• 🔄 <strong>反轉卡</strong>：把題目意思反過來回答。<br/>• 👉 <strong>指定卡</strong>：指定對方回答這題。<br/>• ⏭️ <strong>跳過卡</strong>：不需理由直接換下一題。',
+          '<strong>小建議：</strong>情侶平常很常聊，同一題兩人輪流回答，常會發現意想不到的觀點！'
+        ]
+      },
+      mtl: {
+        name: '深刻地愛上一個人',
+        icon: '💌',
+        levels: [
+          { id: 'h1', label: '♥ 吸引與悸動', fullName: '♥ 吸引與悸動' },
+          { id: 'h2', label: '♥♥ 自我與探索', fullName: '♥♥ 自我與探索' },
+          { id: 'h3', label: '♥♥♥ 互動與理解', fullName: '♥♥♥ 互動與理解' },
+          { id: 'h4', label: '♥♥♥♥ 信任與成長', fullName: '♥♥♥♥ 信任與成長' }
+        ],
+        rules: [
+          '<strong>四階段情感升溫：</strong>從最初的心動回憶，一路聊到愛情價值觀、愛的語言與對未來的信任。',
+          '<strong>盲抽 / 自由挑題雙模式：</strong>可以像抽牌一樣盲抽，也能切換成「自由挑題」，直接點選今晚最有感覺的題目深聊。',
+          '<strong>小建議：</strong>不用急著一次聊完，睡前或約會吃飯時挑 2～3 題，專心傾聽彼此就很有感。'
+        ]
+      },
+      afterdark: {
+        name: '深夜對話限定版',
+        icon: '🌙',
+        levels: [
+          { id: 'd1', label: '🌙 Stage 1 微醺暖身', fullName: '🌙 Stage 1 微醺暖身' },
+          { id: 'd2', label: '🔥 Stage 2 心跳加速', fullName: '🔥 Stage 2 心跳加速' },
+          { id: 'd3', label: '💋 Stage 3 深入探索', fullName: '💋 Stage 3 深入探索' }
+        ],
+        rules: [
+          '<strong>階梯式升溫：</strong>從感官與氛圍暖身，慢慢過渡到私密想像與床事偏好，用溫和提問取代尷尬。',
+          '<strong>無壓力原則：</strong>任何一題如果當下不想答，都能點「先跳過這題（保留下次）」，尊重彼此的節奏與界線。',
+          '<strong>氛圍建議：</strong>把燈光調暗、放點輕音樂，把手機放在兩人中間一起看。'
+        ]
+      }
+    };
+
+    const BUILTIN_QUESTIONS = {
+      mtw2: {
+        s1: [
+          '如果今天突然多出完全屬於你的三小時，你最想拿來做什麼？',
+          '你心目中最完美的週末早晨，會從什麼畫面開始？',
+          '最近一次讓你覺得「活著真好」的小瞬間是什麼？',
+          '你有哪些別人可能覺得怪、但自己超享受的生活小習慣？',
+          '如果只能留下一樣外送美食陪你度過今年，你會選什麼？',
+          '你比較喜歡把行程排滿的旅行，還是走到哪算哪的放空之旅？',
+          '手機裡你最常打開、卻不一定對人生有幫助的 App 是哪一個？',
+          '對你來說，花錢買「省時間」還是花時間「省錢」比較快樂？',
+          '如果現在可以瞬間移動到世界任何一個角落吃晚餐，你想去哪裡？',
+          '最近有沒有哪首歌、哪部劇或哪句話，一直在你腦中重播？'
+        ],
+        s2: [
+          '你覺得自己外表給人的第一印象，跟熟了之後反差最大的地方是什麼？',
+          '在什麼情況下，你會瞬間從「很理性」變成「超感性」？',
+          '如果把你的人生拍成電影，你希望它是喜劇、公路片還是療癒文藝片？',
+          '你做過最衝動、但現在回想起來其實很慶幸的決定是什麼？',
+          '如果能擁有一種「有點廢但很實用」的超能力，你想要什麼？',
+          '你通常在什麼時候最有勝負欲，又在什麼時候完全不在乎輸贏？',
+          '別人稱讚你什麼特質時，你心裡會偷偷開心很久？',
+          '如果可以跟十年前的自己吃一頓飯，你最想提醒他哪一件事？',
+          '你覺得自己比較像貓、像狗，還是哪種動物？為什麼？',
+          '在壓力很大的時候，你通常會用什麼方式幫自己「重新開機」？'
+        ],
+        s3: [
+          '你有沒有過「其實很在意，但表面裝作沒事」的時刻？',
+          '在你成長過程中，誰曾經不經意的一句話影響了你很久？',
+          '你最害怕在重要的人面前露出哪一種脆弱？',
+          '有沒有一段過去的友誼或關係，讓你學會了什麼叫「界線」？',
+          '當你心情跌到谷底時，你希望身邊的人怎麼陪你（安慰、給建議，還是安靜待著）？',
+          '你覺得自己最容易被哪一種人的特質吸引？',
+          '有沒有一件你一直想對某個人說、卻始終沒說出口的謝謝或抱歉？',
+          '在人際關係裡，什麼行為會讓你瞬間覺得「我們不是同一個世界的人」？',
+          '你覺得自己是一個容易相信別人的人嗎？為什麼？',
+          '最近這一年，你覺得自己內心最大的變化是什麼？'
+        ],
+        s4: [
+          '對你來說，「成功的人生」跟「幸福的人生」差別在哪裡？',
+          '如果知道五年後的自己一定會達成一個夢想，你希望那是什麼？',
+          '你覺得人一輩子最值得花時間投資的三件事是什麼？',
+          '在自由與安全感之間，現階段的你比較偏向哪一邊？',
+          '如果人生可以重來一次，你會選擇走一樣的路，還是完全不同的冒險？',
+          '你覺得「成熟」代表什麼？你喜歡現在的自己嗎？',
+          '當現實與理想衝突時，你通常怎麼決定要堅持還是放手？',
+          '如果有一天要寫下自己的人生座右銘，你會寫哪一句話？'
+        ]
+      },
+      mtl: {
+        h1: [
+          '還記得我們第一次讓你「心跳漏一拍」的瞬間嗎？當時發生了什麼？',
+          '在我身上，哪一個小動作或表情最容易讓你覺得「好可愛」？',
+          '我們一起去過的地方裡，哪一次約會的畫面你到現在還記得很清楚？',
+          '你第一次意識到「我好像真的很喜歡這個人」是在什麼時候？',
+          '如果用一種氣味或季節來形容我，你會覺得我像什麼？',
+          '平常我做過哪一件小事，其實讓你偷偷心動了很久但我可能不知道？',
+          '我們拍過的合照裡，你最喜歡哪一張？為什麼？',
+          '如果今天要重新設計一場我們的「初次約會」，你會怎麼安排？',
+          '你最喜歡聽我用什麼語氣跟你說話？',
+          '在一起之後，我有哪些地方比你原本想像的還要迷人？'
+        ],
+        h2: [
+          '在愛情裡，你最看重的是「被理解」、「被需要」還是「被偏愛」？',
+          '你覺得一段健康的情侶關係，兩個人各自保有多少「獨處空間」最剛好？',
+          '過去的感情經驗或原生家庭，對你現在的愛情觀影響最大的是什麼？',
+          '當你覺得有點不安或吃醋時，你心裡通常在擔心什麼？',
+          '你覺得自己表達愛意的方式，比較偏向行動、語言還是肢體接觸？',
+          '在感情中，你最不能接受、但又很容易心軟的點是什麼？',
+          '你覺得「愛一個人」跟「適合在一起」這兩件事，哪一個比較難？',
+          '如果有一天你覺得自己不夠好，你會選擇自己消化還是告訴我？',
+          '你心目中最理想的「伴侶默契」是什麼樣子？',
+          '跟我在一起之後，你有發現自己哪個以前沒注意到的面向嗎？'
+        ],
+        h3: [
+          '當我們意見不合或快要吵架時，我做什麼動作最能讓你瞬間消氣？',
+          '平常聊天時，有沒有哪種話題是你其實很想跟我聊、但很少提起的？',
+          '你覺得我平常做的哪件事，最能讓你感受到「我是被好好愛著的」？',
+          '如果我心情不好變得有點安靜，你會希望我直接說，還是慢慢等你問？',
+          '我們之間有沒有哪一個「只有我們懂的梗或儀式感」是你很珍惜的？',
+          '在生活習慣上，有沒有什麼小地方是你默默配合我很久的？',
+          '你希望我在忙碌或壓力大時，怎麼跟你報備或互動你會最安心？',
+          '如果可以幫我們的相處加一個「新習慣」，你最想加入什麼？',
+          '我曾經說過哪一句話，讓你覺得「你真的很懂我」？',
+          '當你覺得委屈時，你希望我先抱抱你，還是先幫你分析解決問題？'
+        ],
+        h4: [
+          '想到我們五年後的樣子，你腦海裡浮現的第一個生活畫面是什麼？',
+          '你覺得我們兩個在一起時，最強大的「互補優勢」是什麼？',
+          '有沒有什麼關於未來的擔憂，是你一直放在心裡想跟我一起面對的？',
+          '如果未來我們遇到生活低潮，你最希望我們怎麼互相拉彼此一把？',
+          '對你來說，什麼時刻會讓你覺得「這個人是可以走很久的」？',
+          '你覺得我們現在的關係裡，最值得好好保護的是哪一份感覺？',
+          '如果將來我們住在一起，你最期待每天一起做的日常小事是什麼？',
+          '有沒有一件你一直想跟我一起完成、還沒打勾的人生清單？',
+          '在我們這段關係裡，你最想感謝我的一件事是什麼？',
+          '如果現在要給未來的我們留下一句約定，你想說什麼？'
+        ]
+      },
+      afterdark: {
+        d1: [
+          '平常在我身上，哪一個部位或線條最容易讓你忍不住多看兩眼？',
+          '什麼樣的燈光、氣味或音樂，最容易讓你進入想親近我的氛圍？',
+          '我平常哪一個無心的動作，其實曾讓你瞬間產生曖昧的念頭？',
+          '如果今晚要從一個吻開始，你希望是輕輕的試探，還是直接深吻？',
+          '你比較喜歡在剛洗完澡的清新香氣裡靠近，還是微醺放鬆的時候？',
+          '在公共場合裡，哪種偷偷的肢體接觸會讓你心跳加速？',
+          '我穿什麼風格的衣服或睡衣，會讓你覺得特別有吸引力？',
+          '當我從背後抱住你時，你心裡第一個浮現的感覺通常是什麼？',
+          '你覺得「前戲」其實是從什麼時候開始的？是進房間前就開始了嗎？',
+          '如果今晚可以讓我幫你做一場全身放鬆的按摩，你最想從哪裡開始？'
+        ],
+        d2: [
+          '有沒有哪一次我們親密的畫面，到現在偶爾想起來還是會讓你臉紅心跳？',
+          '在親密互動時，你比較喜歡聽我輕聲說話，還是享受安靜的呼吸聲？',
+          '如果今天我們要玩一點「眼神不能移開」的挑戰，你覺得誰會先投降？',
+          '在還沒真正開始之前，我做什麼舉動最能勾起你的期待感？',
+          '你曾經在什麼意想不到的日常瞬間，突然很想把我拉進懷裡？',
+          '在親密關係裡，你比較喜歡偶爾當主導的一方，還是交給我帶領？',
+          '如果用一句話形容你在我耳邊低語時最想聽到的內容，會是什麼？',
+          '你覺得我們之間最有「張力」的時刻，通常是發生在什麼情境下？',
+          '有沒有一個你私下想像過、但還沒跟我提過的浪漫或煽情場景？',
+          '當你感覺到我呼吸變急促時，你內心會有什麼樣的衝動？'
+        ],
+        d3: [
+          '在親密過程中，哪一個觸碰方式或節奏最容易讓你徹底放鬆並沉浸？',
+          '有沒有什麼事情是你一直很想嘗試，但怕我不好意思才沒開口的？',
+          '在我們親密互動時，你最喜歡我給你的哪一種回饋（聲音、眼神或擁抱）？',
+          '對你來說，一場「滿分」的親密時光，事後的溫存有多重要？',
+          '在床事上，有沒有哪個小細節是我做到之後，會讓你覺得超級加分的？',
+          '你覺得我們在親密溝通上，還有沒有哪裡可以更坦白、更不害羞？',
+          '如果今晚完全沒有時間限制，你最想跟我慢慢探索哪一種步調？',
+          '有哪些界線或地雷是你在親密時絕對不喜歡的，可以讓我更安心地避開？',
+          '你比較喜歡循序漸進的溫柔升溫，還是偶爾帶點熱情的驚喜節奏？',
+          '結束之後，你最希望我抱著你說什麼，或陪你做什麼？'
+        ]
+      }
+    };
+
+    /* =========================================
+       二、應用程式狀態管理與 localStorage
+       ========================================= */
+    const STORAGE_KEYS = {
+      FAVS: 'deeptalk_favs_v1',
+      CUSTOM: 'deeptalk_custom_v1',
+      PLAYERS: 'deeptalk_players_v1'
+    };
+
+    let state = {
+      view: 'home',            // 'home' | 'play'
+      deck: 'mtw2',            // 'mtw2' | 'mtl' | 'afterdark'
+      levelId: 's1',
+      afterDarkUnlocked: false,
+      mtlMode: 'draw',         // 'draw' | 'pick'
+      players: { a: '玩家 A', b: '玩家 B' },
+      currentTurn: 'a',        // 'a' | 'b'
+      // 每個星級各自的道具卡使用狀態：{ s1: { a: {reverse, assign, skip}, b: {...} } }
+      propsUsed: {},
+      // 每個 deck+level 的未抽題目 ID 陣列
+      pools: {},
+      currentCard: null,       // { id, text, deck, levelId, isCustom }
+      isFlipped: false,
+      activePropBanner: '',    // 認識 2 道具卡提示
+      pickModalCard: null,
+      favorites: [],           // [{ id, text, deck, levelId }]
+      customQuestions: []      // [{ id, text, deck, levelId, isCustom: true }]
+    };
+
+    function loadStorage() {
+      try {
+        const favs = JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVS) || '[]');
+        const custom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM) || '[]');
+        const players = JSON.parse(localStorage.getItem(STORAGE_KEYS.PLAYERS) || 'null');
+        if (Array.isArray(favs)) state.favorites = favs;
+        if (Array.isArray(custom)) state.customQuestions = custom;
+        if (players && players.a && players.b) state.players = players;
+      } catch (e) {
+        console.error('讀取本機資料失敗', e);
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(state.favorites));
+        localStorage.setItem(STORAGE_KEYS.CUSTOM, JSON.stringify(state.customQuestions));
+        localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(state.players));
+      } catch (e) {
+        console.error('儲存本機資料失敗', e);
+      }
+    }
+
+    /* =========================================
+       三、題庫組合與不重複抽牌池邏輯
+       ========================================= */
+    function getAllQuestionsForLevel(deck, levelId) {
+      const builtin = (BUILTIN_QUESTIONS[deck]?.[levelId] || []).map((text, idx) => ({
+        id: `${deck}_${levelId}_b${idx + 1}`,
+        text,
+        deck,
+        levelId,
+        isCustom: false
+      }));
+      const custom = state.customQuestions.filter(q => q.deck === deck && q.levelId === levelId);
+      return [...builtin, ...custom];
+    }
+
+    function getPoolKey(deck, levelId) {
+      return `${deck}__${levelId}`;
+    }
+
+    function ensurePool(deck, levelId) {
+      const key = getPoolKey(deck, levelId);
+      if (!state.pools[key]) {
+        const all = getAllQuestionsForLevel(deck, levelId);
+        state.pools[key] = shuffleArray(all.map(q => q.id));
+      }
+      return state.pools[key];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function ensurePropsForLevel(levelId) {
+      if (!state.propsUsed[levelId]) {
+        state.propsUsed[levelId] = {
+          a: { reverse: false, assign: false, skip: false },
+          b: { reverse: false, assign: false, skip: false }
+        };
+      }
+      return state.propsUsed[levelId];
+    }
+
+    /* =========================================
+       四、導覽與分類切換
+       ========================================= */
+    function goHome() {
+      state.view = 'home';
+      document.body.setAttribute('data-theme', 'home');
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('view-play').classList.add('hidden');
+      updateHomeCounts();
+    }
+
+    function requestAfterDark() {
+      if (state.afterDarkUnlocked) {
+        enterDeck('afterdark');
+      } else {
+        document.getElementById('modal-18').classList.remove('hidden');
+      }
+    }
+
+    function confirmAfterDark() {
+      state.afterDarkUnlocked = true;
+      closeModal('modal-18');
+      enterDeck('afterdark');
+    }
+
+    function enterDeck(deckKey) {
+      state.view = 'play';
+      state.deck = deckKey;
+      state.levelId = DECK_CONFIG[deckKey].levels[0].id;
+      state.currentCard = null;
+      state.isFlipped = false;
+      state.activePropBanner = '';
+
+      document.body.setAttribute('data-theme', deckKey);
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-play').classList.remove('hidden');
+
+      renderAllPlayUI();
+    }
+
+    function selectLevel(levelId) {
+      state.levelId = levelId;
+      state.currentCard = null;
+      state.isFlipped = false;
+      state.activePropBanner = '';
+
+      // 認識 2：切換星級時自動確保該星級有全新的道具卡
+      if (state.deck === 'mtw2') {
+        ensurePropsForLevel(levelId);
+      }
+
+      renderAllPlayUI();
+    }
+
+    /* =========================================
+       五、渲染遊玩介面
+       ========================================= */
+    function renderAllPlayUI() {
+      const cfg = DECK_CONFIG[state.deck];
+      const levelObj = cfg.levels.find(l => l.id === state.levelId);
+
+      // 1. 頂部三款 Tab 樣式
+      ['mtw2', 'mtl', 'afterdark'].forEach(k => {
+        const el = document.getElementById(`tab-${k}`);
+        if (k === state.deck) {
+          el.style.backgroundColor = 'var(--accent)';
+          el.style.color = '#ffffff';
+        } else {
+          el.style.backgroundColor = 'transparent';
+          el.style.color = 'var(--text-sub)';
+        }
+      });
+
+      // 2. 子分類等級列
+      const levelTabs = document.getElementById('level-tabs');
+      levelTabs.innerHTML = cfg.levels.map(lv => {
+        const active = lv.id === state.levelId;
+        const style = active
+          ? `background-color: var(--accent); color: #ffffff; border-color: var(--accent);`
+          : `background-color: var(--surface); color: var(--text-main); border-color: var(--surface-border);`;
+        return `<button onclick="selectLevel('${lv.id}')" style="${style}" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold border transition active:scale-95">${lv.label}</button>`;
+      }).join('');
+
+      // 3. 顯示對應的專屬控制面板
+      document.getElementById('panel-mtw2').classList.toggle('hidden', state.deck !== 'mtw2');
+      document.getElementById('panel-mtl').classList.toggle('hidden', state.deck !== 'mtl');
+      document.getElementById('panel-afterdark').classList.toggle('hidden', state.deck !== 'afterdark');
+      document.getElementById('afterdark-actions').classList.toggle('hidden', state.deck !== 'afterdark');
+
+      if (state.deck === 'mtw2') renderMtw2Panel();
+      if (state.deck === 'mtl') renderMtlPanel();
+      if (state.deck === 'afterdark') renderAfterDarkPanel();
+
+      // 4. 卡背資訊
+      document.getElementById('card-back-icon').textContent = cfg.icon;
+      document.getElementById('card-back-subtitle').textContent = cfg.name;
+      document.getElementById('card-back-level').textContent = levelObj.fullName;
+
+      // 5. 牌堆張數統計
+      updateDeckCounter();
+
+      // 6. 切換盲抽區 vs 自由挑題區
+      const isFreePick = state.deck === 'mtl' && state.mtlMode === 'pick';
+      document.getElementById('area-card-draw').classList.toggle('hidden', isFreePick);
+      document.getElementById('area-free-pick').classList.toggle('hidden', !isFreePick);
+
+      if (isFreePick) {
+        renderFreePickList();
+      } else {
+        renderCardFace();
+      }
+    }
+
+    function updateDeckCounter() {
+      const all = getAllQuestionsForLevel(state.deck, state.levelId);
+      const pool = ensurePool(state.deck, state.levelId);
+      document.getElementById('deck-counter').textContent = `剩餘 ${pool.length} / ${all.length} 張`;
+    }
+
+    function renderMtw2Panel() {
+      const pName = state.players[state.currentTurn];
+      document.getElementById('mtw2-turn-label').textContent = `目前回合：${pName}`;
+      const props = ensurePropsForLevel(state.levelId)[state.currentTurn];
+
+      ['reverse', 'assign', 'skip'].forEach(type => {
+        const btn = document.getElementById(`prop-${type}`);
+        const statusEl = btn.querySelector('.prop-status');
+        if (props[type]) {
+          btn.disabled = true;
+          btn.className = 'py-2 px-1 rounded-xl border border-gray-200 bg-gray-100 text-gray-400 text-xs font-bold flex flex-col items-center gap-0.5 opacity-60 cursor-not-allowed';
+          statusEl.textContent = '已使用';
+        } else {
+          btn.disabled = false;
+          btn.className = 'py-2 px-1 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold flex flex-col items-center gap-0.5 transition active:scale-95';
+          statusEl.textContent = '可使用';
+        }
+      });
+    }
+
+    function renderMtlPanel() {
+      const btnDraw = document.getElementById('btn-mode-draw');
+      const btnPick = document.getElementById('btn-mode-pick');
+      if (state.mtlMode === 'draw') {
+        btnDraw.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-700 text-white shadow-sm';
+        btnPick.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-rose-800';
+      } else {
+        btnDraw.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-rose-800';
+        btnPick.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-700 text-white shadow-sm';
+      }
+    }
+
+    function renderAfterDarkPanel() {
+      const idx = DECK_CONFIG.afterdark.levels.findIndex(l => l.id === state.levelId);
+      const pct = Math.round(((idx + 1) / 3) * 100);
+      const lv = DECK_CONFIG.afterdark.levels[idx];
+      document.getElementById('ad-stage-text').textContent = `🌡️ 升溫進度：${lv.label}`;
+      document.getElementById('ad-percent-text').textContent = `${pct}%`;
+      document.getElementById('ad-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderCardFace() {
+      const cardInner = document.getElementById('card-inner');
+      cardInner.classList.toggle('is-flipped', state.isFlipped);
+
+      const levelObj = DECK_CONFIG[state.deck].levels.find(l => l.id === state.levelId);
+      const badge = document.getElementById('card-front-badge');
+      badge.textContent = levelObj.label;
+      badge.style.backgroundColor = 'var(--accent-soft)';
+      badge.style.color = 'var(--accent-text)';
+
+      const banner = document.getElementById('card-prop-banner');
+      if (state.activePropBanner) {
+        banner.textContent = state.activePropBanner;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      if (state.currentCard) {
+        document.getElementById('card-question-text').textContent = state.currentCard.text;
+        document.getElementById('card-custom-tag').classList.toggle('hidden', !state.currentCard.isCustom);
+        const isFav = state.favorites.some(f => f.id === state.currentCard.id);
+        document.getElementById('btn-card-fav').textContent = isFav ? '❤️' : '🤍';
+
+        if (state.deck === 'mtl') {
+          document.getElementById('card-footer-left').textContent = '💬 雙方輪流回答';
+        } else if (state.deck === 'mtw2') {
+          document.getElementById('card-footer-left').textContent = `🎤 回答者：${state.players[state.currentTurn]}`;
+        } else {
+          document.getElementById('card-footer-left').textContent = '🌙 放鬆聊，沒有標準答案';
+        }
+
+        const all = getAllQuestionsForLevel(state.deck, state.levelId);
+        const num = all.findIndex(q => q.id === state.currentCard.id) + 1;
+        document.getElementById('card-footer-right').textContent = `#${String(num).padStart(2, '0')}`;
+      }
+
+      document.getElementById('btn-primary-draw').textContent = state.isFlipped ? '🎲 抽下一張題目' : '🎲 翻開第一張題目';
+    }
+
+    /* =========================================
+       六、抽牌、翻牌與三款專屬互動
+       ========================================= */
+    function handleCardClick() {
+      drawNextCard();
+    }
+
+    function drawNextCard() {
+      const pool = ensurePool(state.deck, state.levelId);
+      if (pool.length === 0) {
+        showToast('本層題目都抽完囉！已為你重置牌堆 ✨');
+        resetCurrentLevel(false);
+        return;
+      }
+
+      const nextId = pool.shift();
+      const all = getAllQuestionsForLevel(state.deck, state.levelId);
+      const found = all.find(q => q.id === nextId);
+
+      if (!found) {
+        drawNextCard();
+        return;
+      }
+
+      state.currentCard = found;
+      state.activePropBanner = '';
+
+      const cardInner = document.getElementById('card-inner');
+      if (!state.isFlipped) {
+        state.isFlipped = true;
+      } else {
+        cardInner.classList.remove('card-pop');
+        void cardInner.offsetWidth;
+        cardInner.classList.add('card-pop');
+      }
+
+      updateDeckCounter();
+      renderCardFace();
+    }
+
+    function resetCurrentLevel(showMsg = true) {
+      const key = getPoolKey(state.deck, state.levelId);
+      const all = getAllQuestionsForLevel(state.deck, state.levelId);
+      state.pools[key] = shuffleArray(all.map(q => q.id));
+      state.currentCard = null;
+      state.isFlipped = false;
+      state.activePropBanner = '';
+      if (state.deck === 'mtw2') {
+        state.propsUsed[state.levelId] = {
+          a: { reverse: false, assign: false, skip: false },
+          b: { reverse: false, assign: false, skip: false }
+        };
+        renderMtw2Panel();
+      }
+      updateDeckCounter();
+      renderCardFace();
+      if (showMsg) showToast('已重置本層牌堆 🔄');
+    }
+
+    // 《認識 2》道具卡與換人
+    function toggleTurn() {
+      state.currentTurn = state.currentTurn === 'a' ? 'b' : 'a';
+      renderMtw2Panel();
+      if (state.isFlipped) renderCardFace();
+      showToast(`輪到 ${state.players[state.currentTurn]} 回答！`);
+    }
+
+    function useProp(type) {
+      if (!state.isFlipped) {
+        showToast('請先翻開一張題目再使用道具卡喔！');
+        return;
+      }
+      const props = ensurePropsForLevel(state.levelId)[state.currentTurn];
+      if (props[type]) return;
+
+      props[type] = true;
+
+      if (type === 'reverse') {
+        state.activePropBanner = '🔄 反轉模式啟動：請把題目意思反過來回答！';
+        showToast('已使用反轉卡！');
+      } else if (type === 'assign') {
+        const other = state.currentTurn === 'a' ? 'b' : 'a';
+        state.currentTurn = other;
+        state.activePropBanner = `👉 已指定 ${state.players[other]} 回答這一題！`;
+        showToast(`已指定 ${state.players[other]} 回答！`);
+      } else if (type === 'skip') {
+        showToast('⏭️ 使用跳過卡，直接換下一題！');
+        renderMtw2Panel();
+        drawNextCard();
+        return;
+      }
+
+      renderMtw2Panel();
+      renderCardFace();
+    }
+
+    // 《愛上一個人》自由挑題
+    function setMtlMode(mode) {
+      state.mtlMode = mode;
+      renderAllPlayUI();
+    }
+
+    function renderFreePickList() {
+      const all = getAllQuestionsForLevel(state.deck, state.levelId);
+      const container = document.getElementById('area-free-pick');
+      container.innerHTML = all.map((q, idx) => {
+        const isFav = state.favorites.some(f => f.id === q.id);
+        return `
+          <button onclick="openPickModal('${q.id}')" class="surface-box w-full text-left p-4 rounded-2xl shadow-sm hover:shadow active:scale-[0.98] transition flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold text-rose-500">#${String(idx + 1).padStart(2, '0')} ${q.isCustom ? '· 自訂' : ''}</span>
+              <p class="text-sm font-bold mt-1 leading-snug">${escapeHtml(q.text)}</p>
+            </div>
+            <span class="text-base shrink-0">${isFav ? '❤️' : '🤍'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openPickModal(id) {
+      const all = getAllQuestionsForLevel(state.deck, state.levelId);
+      const card = all.find(q => q.id === id);
+      if (!card) return;
+      state.pickModalCard = card;
+      const levelObj = DECK_CONFIG[state.deck].levels.find(l => l.id === state.levelId);
+      document.getElementById('pick-modal-badge').textContent = levelObj.fullName;
+      document.getElementById('pick-modal-text').textContent = card.text;
+      const isFav = state.favorites.some(f => f.id === card.id);
+      document.getElementById('pick-modal-fav').textContent = isFav ? '❤️ 已收藏' : '🤍 收藏';
+      document.getElementById('modal-pick-view').classList.remove('hidden');
+    }
+
+    function toggleFavFromPickModal() {
+      if (!state.pickModalCard) return;
+      toggleFavoriteCard(state.pickModalCard);
+      const isFav = state.favorites.some(f => f.id === state.pickModalCard.id);
+      document.getElementById('pick-modal-fav').textContent = isFav ? '❤️ 已收藏' : '🤍 收藏';
+      renderFreePickList();
+    }
+
+    // 《深夜限定》跳過（保留下次）與下一階段
+    function skipAfterDarkCard() {
+      if (!state.currentCard) {
+        drawNextCard();
+        return;
+      }
+      const pool = ensurePool(state.deck, state.levelId);
+      pool.push(state.currentCard.id);
+      state.pools[getPoolKey(state.deck, state.levelId)] = shuffleArray(pool);
+      showToast('已先跳過這題，保留到之後再聊 🌙');
+      drawNextCard();
+    }
+
+    function nextAfterDarkStage() {
+      const levels = DECK_CONFIG.afterdark.levels;
+      const idx = levels.findIndex(l => l.id === state.levelId);
+      const nextIdx = (idx + 1) % levels.length;
+      selectLevel(levels[nextIdx].id);
+      showToast(`已切換至 ${levels[nextIdx].label}`);
+    }
+
+    /* =========================================
+       七、收藏、自訂題庫、玩家改名與玩法彈窗
+       ========================================= */
+    function toggleFavoriteCurrent() {
+      if (!state.currentCard) return;
+      toggleFavoriteCard(state.currentCard);
+      renderCardFace();
+    }
+
+    function toggleFavoriteCard(card) {
+      const idx = state.favorites.findIndex(f => f.id === card.id);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast('已移出收藏');
+      } else {
+        state.favorites.unshift({ id: card.id, text: card.text, deck: card.deck, levelId: card.levelId });
+        showToast('已加入我的收藏 ❤️');
+      }
+      saveStorage();
+      updateFavBadges();
+    }
+
+    function updateFavBadges() {
+      document.querySelectorAll('.fav-badge').forEach(el => {
+        if (state.favorites.length > 0) {
+          el.textContent = state.favorites.length;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function openFavModal() {
+      const list = document.getElementById('fav-list');
+      if (state.favorites.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-gray-400 py-10">還沒有收藏的題目，抽到喜歡的就點右上角愛心吧！</p>`;
+      } else {
+        list.innerHTML = state.favorites.map(f => {
+          const deckName = DECK_CONFIG[f.deck]?.name || '';
+          const lv = DECK_CONFIG[f.deck]?.levels.find(l => l.id === f.levelId)?.label || '';
+          return `
+            <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 flex items-start justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-bold text-rose-600">${deckName} · ${lv}</span>
+                <p class="text-sm font-bold text-gray-800 mt-1 leading-snug">${escapeHtml(f.text)}</p>
+              </div>
+              <button onclick="removeFavById('${f.id}')" class="text-xs text-gray-400 hover:text-rose-600 px-1.5 py-1">移除</button>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('modal-fav').classList.remove('hidden');
+    }
+
+    function removeFavById(id) {
+      state.favorites = state.favorites.filter(f => f.id !== id);
+      saveStorage();
+      updateFavBadges();
+      openFavModal();
+      if (state.view === 'play') renderCardFace();
+    }
+
+    function openCustomModal() {
+      if (state.view === 'play') {
+        document.getElementById('custom-deck-select').value = state.deck;
+      }
+      updateCustomLevelOptions();
+      renderCustomList();
+      document.getElementById('modal-custom').classList.remove('hidden');
+    }
+
+    function updateCustomLevelOptions() {
+      const deck = document.getElementById('custom-deck-select').value;
+      const select = document.getElementById('custom-level-select');
+      select.innerHTML = DECK_CONFIG[deck].levels.map(lv => `<option value="${lv.id}">${lv.fullName}</option>`).join('');
+    }
+
+    function addCustomQuestion() {
+      const deck = document.getElementById('custom-deck-select').value;
+      const levelId = document.getElementById('custom-level-select').value;
+      const input = document.getElementById('custom-question-input');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('請先輸入題目內容喔！');
+        return;
+      }
+
+      const newQ = {
+        id: `custom_${Date.now()}`,
+        text,
+        deck,
+        levelId,
+        isCustom: true
+      };
+      state.customQuestions.unshift(newQ);
+
+      // 立即加入該層抽牌池
+      const key = getPoolKey(deck, levelId);
+      if (state.pools[key]) {
+        state.pools[key].unshift(newQ.id);
+      }
+
+      input.value = '';
+      saveStorage();
+      renderCustomList();
+      updateHomeCounts();
+      if (state.view === 'play') renderAllPlayUI();
+      showToast('已加入牌堆！✨');
+    }
+
+    function deleteCustomQuestion(id) {
+      const target = state.customQuestions.find(q => q.id === id);
+      state.customQuestions = state.customQuestions.filter(q => q.id !== id);
+      if (target) {
+        const key = getPoolKey(target.deck, target.levelId);
+        if (state.pools[key]) {
+          state.pools[key] = state.pools[key].filter(qid => qid !== id);
+        }
+      }
+      saveStorage();
+      renderCustomList();
+      updateHomeCounts();
+      if (state.view === 'play') renderAllPlayUI();
+      showToast('已刪除自訂題目');
+    }
+
+    function renderCustomList() {
+      const container = document.getElementById('custom-list');
+      if (state.customQuestions.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-gray-400 py-5">尚未新增自訂題目</p>`;
+        return;
+      }
+      container.innerHTML = state.customQuestions.map(q => {
+        const deckName = DECK_CONFIG[q.deck]?.name || '';
+        const lv = DECK_CONFIG[q.deck]?.levels.find(l => l.id === q.levelId)?.label || '';
+        return `
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-amber-700">${deckName} · ${lv}</span>
+              <p class="text-xs font-bold text-gray-800 mt-0.5">${escapeHtml(q.text)}</p>
+            </div>
+            <button onclick="deleteCustomQuestion('${q.id}')" class="text-[11px] text-rose-500 font-bold shrink-0 px-1.5 py-0.5">刪除</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPlayerModal() {
+      document.getElementById('input-player-a').value = state.players.a;
+      document.getElementById('input-player-b').value = state.players.b;
+      document.getElementById('modal-players').classList.remove('hidden');
+    }
+
+    function savePlayers() {
+      const a = document.getElementById('input-player-a').value.trim() || '玩家 A';
+      const b = document.getElementById('input-player-b').value.trim() || '玩家 B';
+      state.players = { a, b };
+      saveStorage();
+      closeModal('modal-players');
+      renderMtw2Panel();
+      if (state.isFlipped) renderCardFace();
+      showToast('已更新雙方暱稱 ✨');
+    }
+
+    function openRulesModal() {
+      const cfg = DECK_CONFIG[state.deck];
+      document.getElementById('rules-title').textContent = `${cfg.icon} ${cfg.name}｜玩法說明`;
+      document.getElementById('rules-body').innerHTML = cfg.rules.map(r => `<p class="p-3 rounded-xl bg-gray-50 border border-gray-100">${r}</p>`).join('');
+      document.getElementById('modal-rules').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function updateHomeCounts() {
+      ['mtw2', 'mtl', 'afterdark'].forEach(deck => {
+        let total = 0;
+        DECK_CONFIG[deck].levels.forEach(lv => {
+          total += getAllQuestionsForLevel(deck, lv.id).length;
+        });
+        const el = document.getElementById(`home-count-${deck}`);
+        if (el) el.textContent = `${total} 題題庫`;
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-anim');
+      void el.offsetWidth;
+      el.classList.add('toast-anim');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    // 初始化
+    window.onload = function () {
+      loadStorage();
+      updateFavBadges();
+      updateHomeCounts();
+    };
+  </script>
+</body>
+</html>

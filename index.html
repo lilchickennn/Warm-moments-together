@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>深刻對話卡牌｜雙人互動版 v2</title>
+<title>深刻對話卡牌｜Fennel &amp; Jason 專屬版</title>
 <style>
   :root {
     --bg: #FAF6F0;
@@ -236,6 +236,10 @@
     cursor: pointer;
   }
 
+  .mini-btn.danger {
+    color: var(--danger);
+  }
+
   .mode-switch {
     display: flex;
     justify-content: space-between;
@@ -308,7 +312,7 @@
 
   .card-scene {
     width: 100%;
-    height: 320px;
+    height: 330px;
     perspective: 1000px;
     cursor: pointer;
   }
@@ -361,6 +365,7 @@
   .card-back .back-sub {
     font-size: 13px;
     opacity: 0.88;
+    line-height: 1.5;
   }
 
   .card-front {
@@ -385,13 +390,13 @@
     border-radius: 999px;
   }
 
-  .fav-btn {
-    border: none;
-    background: transparent;
-    font-size: 20px;
-    cursor: pointer;
-    padding: 2px 4px;
-    line-height: 1;
+  .played-pill {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
   }
 
   .question-wrap {
@@ -405,7 +410,7 @@
   }
 
   .question-text {
-    font-size: 21px;
+    font-size: 20.5px;
     line-height: 1.55;
     font-weight: 700;
     word-break: break-word;
@@ -532,6 +537,10 @@
     gap: 6px;
   }
 
+  .browse-item.is-played {
+    opacity: 0.55;
+  }
+
   .browse-item-top {
     display: flex;
     justify-content: space-between;
@@ -626,14 +635,16 @@
     margin-top: 14px;
   }
 
-  .fav-list {
+  .history-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-top: 8px;
+    max-height: 46dvh;
+    overflow-y: auto;
   }
 
-  .fav-item {
+  .history-item {
     background: var(--surface-2);
     border-radius: 12px;
     padding: 10px 12px;
@@ -674,11 +685,11 @@
   <!-- Topbar -->
   <header class="topbar">
     <div class="brand">
-      <h1>深刻對話卡牌</h1>
-      <span id="deckSubtitle">182 題雙人互動版・支援混合隨機</span>
+      <h1>Fennel &amp; Jason 深刻卡牌</h1>
+      <span id="deckSubtitle">共 276 題・跨日自動記憶不重複</span>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" id="btnFavModal" title="我的收藏">❤️ <span id="favCount">0</span></button>
+      <button class="icon-btn" id="btnHistoryModal" title="已聊過紀錄">📜 <span id="playedCount">0</span></button>
       <button class="icon-btn" id="btnAddModal" title="自訂題目">➕</button>
       <button class="icon-btn" id="btnHelpModal" title="規則說明">❓</button>
     </div>
@@ -691,7 +702,7 @@
     <button class="deck-tab" data-deck="afterdark">🌙 深夜限定版<br><small>18+ 升溫</small></button>
   </nav>
 
-  <!-- Level Pills (includes 混合隨機!) -->
+  <!-- Level Pills -->
   <div class="level-row" id="levelRow"></div>
 
   <!-- Sub Panel -->
@@ -709,7 +720,7 @@
         <div class="card-face card-front">
           <div class="card-meta">
             <span class="tag-badge" id="cardLevelTag">★ 一星</span>
-            <button class="fav-btn" id="btnToggleFav" title="收藏此題">🤍</button>
+            <span class="played-pill" id="cardStatusTag">✓ 已自動記住</span>
           </div>
           <div class="question-wrap">
             <div class="question-text" id="questionText">點擊下方抽牌開始今晚的對話</div>
@@ -717,7 +728,7 @@
           </div>
           <div class="card-footer">
             <span id="cardDeckLabel">深刻地認識一個人 2</span>
-            <span id="remainingLabel">剩餘 0 張</span>
+            <span id="remainingLabel">本區未聊 0 張</span>
           </div>
         </div>
       </div>
@@ -745,9 +756,9 @@
 
   <!-- Main Action Buttons -->
   <footer class="action-row" id="actionRow">
-    <button class="secondary-btn" id="btnSecondary" style="display:none;">先跳過</button>
+    <button class="secondary-btn" id="btnSecondary" style="display:none;">留到下次</button>
     <button class="primary-btn" id="btnDraw">抽下一張牌</button>
-    <button class="secondary-btn" id="btnReshuffle" title="重新洗牌">🔀</button>
+    <button class="secondary-btn" id="btnReshuffle" title="重洗未聊牌堆">🔀</button>
   </footer>
 </div>
 
@@ -755,10 +766,10 @@
 <div class="modal-backdrop center" id="ageModal">
   <div class="modal">
     <h2>🌙 進入《深夜對話限定版》</h2>
-    <p>本系列包含 18 歲以上伴侶限定的親密與情慾探索提問。所有題目皆採安全、漸進式引導，任何時候都能選擇「先跳過這題（保留下次）」，請在雙方都放鬆且同意的情況下遊玩。</p>
+    <p>本系列包含 18 歲以上伴侶限定的親密、情慾與感官探索提問。所有題目皆採漸進式引導，任何時候都能點「留到下次」把題目放回未聊牌堆。</p>
     <div class="modal-actions">
       <button class="secondary-btn" style="flex:1" id="btnAgeCancel">先回上一頁</button>
-      <button class="primary-btn" style="flex:1" id="btnAgeConfirm">我已滿 18 歲，進入</button>
+      <button class="primary-btn" style="flex:1" id="btnAgeConfirm">進入深夜模式</button>
     </div>
   </div>
 </div>
@@ -769,11 +780,11 @@
     <h2>設定雙方暱稱</h2>
     <div class="field">
       <label>玩家 1 暱稱</label>
-      <input type="text" id="inputP1" maxlength="12" placeholder="例如：我" />
+      <input type="text" id="inputP1" maxlength="12" placeholder="Fennel" />
     </div>
     <div class="field">
       <label>玩家 2 暱稱</label>
-      <input type="text" id="inputP2" maxlength="12" placeholder="例如：寶貝" />
+      <input type="text" id="inputP2" maxlength="12" placeholder="Jason" />
     </div>
     <div class="modal-actions">
       <button class="secondary-btn" style="flex:1" id="btnNameCancel">取消</button>
@@ -782,13 +793,15 @@
   </div>
 </div>
 
-<!-- Favorites Modal -->
-<div class="modal-backdrop" id="favModal">
+<!-- Played History Modal (Replaces Favorites) -->
+<div class="modal-backdrop" id="historyModal">
   <div class="modal">
-    <h2>❤️ 我的收藏題目</h2>
-    <div id="favList" class="fav-list"></div>
+    <h2>📜 已聊過紀錄（跨日不重複）</h2>
+    <p>每次抽過的題目會自動記在手機裡，下次重開網頁也不會抽到重複的。想再聊一次可以點「放回牌堆」。</p>
+    <div id="historyList" class="history-list"></div>
     <div class="modal-actions">
-      <button class="primary-btn" style="flex:1" id="btnFavClose">關閉</button>
+      <button class="secondary-btn mini-btn danger" id="btnClearHistory">全部重置</button>
+      <button class="primary-btn" style="flex:1" id="btnHistoryClose">關閉</button>
     </div>
   </div>
 </div>
@@ -824,14 +837,14 @@
 <div class="modal-backdrop" id="helpModal">
   <div class="modal">
     <h2>📖 玩法與功能說明</h2>
-    <p><strong>🎲 混合隨機模式：</strong>每個系列都新增了「🎲 混合隨機」，會把該系列所有星等／愛心／階段混在一起抽，卡片左上角會標示抽到的是哪個等級。</p>
-    <p><strong>✨ 深刻地認識一個人 2（道具卡）：</strong>每切換一個等級，雙方各重置一次道具卡。<br>
-      • <strong>🔄 反轉卡：</strong>把題目意思反過來答（例如「最喜歡」改成「最不喜歡」、「最想留下」改成「最想刪除」）。<br>
-      • <strong>👉 指定卡：</strong>這題改由另一位玩家來回答。<br>
-      • <strong>⏭️ 跳過卡：</strong>不用理由，直接換下一題。
+    <p><strong>📜 跨日不重複紀錄：</strong>取代原本的收藏功能！抽過的題目會自動存進手機，隔天或下週再打開也不會抽到玩過的題目。按「留到下次」或「跳過卡」的題目則會放回未聊牌堆。</p>
+    <p><strong>🎲 混合隨機模式：</strong>把該系列所有星等／愛心／階段混在一起抽，左上角會顯示該題原本的等級。</p>
+    <p><strong>✨ 深刻地認識一個人 2（道具卡）：</strong>每切換等級，Fennel 與 Jason 各重置一次道具卡。<br>
+      • <strong>🔄 反轉卡：</strong>把題目意思反過來答。<br>
+      • <strong>👉 指定卡：</strong>這題改由另一位回答。<br>
+      • <strong>⏭️ 跳過卡：</strong>直接換下一題（原題放回未聊）。
     </p>
-    <p><strong>💗 深刻地愛上一個人：</strong>可隨時切換「盲抽模式」或「自由挑題」，看到有感覺的題目直接點開聊。</p>
-    <p><strong>🌙 深夜對話限定版：</strong>分為微醺試探 → 升溫坦白 → 深層渴望，抽到當下害羞的題目可按「先跳過」放回牌堆。</p>
+    <p><strong>💗 深刻地愛上一個人 / 🌙 深夜限定版：</strong>支援「🎲 盲抽」與「📋 自由挑題」，已聊過的題目在挑題列表中會呈現半透明標記。</p>
     <div class="modal-actions">
       <button class="primary-btn" style="flex:1" id="btnHelpClose">我知道了</button>
     </div>
@@ -841,7 +854,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const BASE_DATA = {"mtw2": {"1": ["如果明天突然多出一天完全不用工作、也不用回訊息的假期，你會怎麼安排？", "最近有沒有一個小習慣，讓你覺得生活變舒服很多？", "如果可以瞬間學會一項完全沒基礎的才藝，你會選什麼？", "在餐廳點餐時，你是「固定點最愛的那一道」還是「每次都要踩點新菜」？", "有沒有一首歌或一種氣味，只要一出現就會瞬間把你拉回某段記憶？", "如果把你平常放鬆的樣子拍成一部短片，片名會叫什麼？", "你手機裡最近一張讓你笑出來、或覺得很療癒的照片是什麼？", "如果要跟十年前的自己吃一頓飯，你會帶他去吃什麼？", "你覺得自己比較像「早起鳥」還是「夜貓子」？哪個時段靈感最好？", "如果可以幫自己的人生加一個「快捷鍵」功能（例如一鍵入睡、一鍵整理房間），你最想要哪個？", "小時候最喜歡看的卡通或節目是什麼？現在還記得哪個片段？", "有沒有一個你很喜歡、但別人可能會覺得有點怪的「罪惡快感」小嗜好？", "如果突然獲得 24 小時免費環球飛行票，你第一站會飛去哪裡吃什麼？", "在打電話給不熟的人之前，你會先在心裡預演要說的話嗎？", "你人生中第一筆自己賺到的錢，是怎麼賺的？拿去買了什麼？", "如果我們要一起開一家店，你覺得我們會賣什麼？誰負責哪一塊？", "你上一次一個人唱歌給自己聽是什麼時候？唱了什麼？", "如果明天醒來可以多一個超能力，但只能用在日常生活小事上，你會選什麼？"], "2": ["你覺得大多數人對你最大的誤解是什麼？", "有沒有一句別人的讚美，讓你到現在都還記得很清楚？", "過去這一年裡，你對哪一件事的看法有了明顯的改變？", "什麼時候的你，會覺得自己「最像真正的自己」？", "壓力很大、很煩躁的時候，你通常會用什麼方式讓自己好過一點？", "你小時候對「長大」的想像，跟現在真實的樣子差最多的是哪裡？", "有沒有一次失敗或出糗，當時很崩潰，但事後反而很慶幸發生過？", "如果完全拋開經濟與現實限制，你最想嘗試哪一種生活方式？", "你最近一次真心為自己的決定感到驕傲，是因為什麼事？", "在人際相處裡，有什麼是你很需要、卻不太好意思主動開口要的？", "你比較常把哪一種情緒藏起來，不讓身邊的人看出來？", "有沒有一個你曾經很迷戀、後來卻慢慢放下的興趣或夢想？", "你覺得自己身上哪一個優點，其實同時也會帶給你困擾？", "有沒有哪一位老師、朋友或家人，無意間大大影響了你現在的價值觀？", "你希望別人用哪三個詞來形容你這個人？", "最近有沒有一件事一直放在心上，還沒完全放下？", "你覺得自己最近這兩三年，最大的成長是在哪一方面？", "如果要花三分鐘介紹「認識我之前的那段人生」，你一定會提到哪一章？"], "3": ["你覺得自己還在試圖向誰（或向自己）證明什麼嗎？", "有沒有什麼事，是你無論如何都不會妥協的底線？", "在什麼情況下，你會突然覺得自己「不夠好」？", "你最害怕失去的是什麼？為什麼它對你這麼重要？", "有沒有一個你曾經堅信不疑、後來卻自己推翻的觀念？", "什麼樣的時刻，會讓你感覺自己明明在人群中卻很孤單？", "有什麼是你很希望被理解，卻覺得很少真正被看見的地方？", "你覺得自己對哪個部分特別嚴格，其實可以稍微放過自己一點？", "回顧成長過程，原生家庭教會你最深的一堂課是什麼？有沒有你想改掉的習慣？", "你做過最勇敢的一次決定是什麼？當時心裡其實在怕什麼？", "有沒有哪一件事，你到現在還在慢慢學習接受它？", "當你遇到很大的挫折或失望時，通常需要什麼才能重新站起來？", "你覺得現在的自己，最需要被提醒的一句話是什麼？", "你心裡有沒有一個一直想做、但還沒鼓起勇氣開始的願望？", "有沒有一個人，是你一直想對他說「謝謝」或「對不起」卻沒說出口的？", "你覺得自己最不想讓別人看到的脆弱面是什麼樣子？", "如果能給 18 歲的自己寫一封只有三句話的信，你會寫什麼？", "有沒有哪一個道理，是你真的吃過虧之後才徹底明白的？"], "4": ["對你來說，怎樣才算是「好好過完這一生」？", "如果可以活到 90 歲，並在最後 60 年保留 30 歲的「身體」或「心智」，你會選哪一個？", "你覺得「自由」跟「安全感」之間，你現在更傾向哪一邊？", "和十年前相比，「成功」這個詞現在對你意味著什麼？", "如果生命只剩下最後一年，你最想刪掉現在生活中的哪三件事？", "你相信「一切都是最好的安排」，還是「人生是靠選擇拼出來的」？", "想到變老這件事，你最期待的部分跟最擔心的部分分別是什麼？", "你希望自己離開這個世界時，身邊的人最常想起你的哪一個畫面？", "你覺得人一定要有遠大的夢想嗎？還是把平凡的日子過好就夠了？", "如果可以提前知道人生所有的結局，你會選擇看劇透，還是保持未知？", "什麼樣的瞬間，會讓你打從心底覺得「活著真好」？", "你現在這個人生階段，最想找到答案的一個問題是什麼？", "你覺得「被愛」跟「有能力去愛」，哪一個對你來說更難？", "如果世界明天歸零重啟，只能保留人類的一種情感或記憶，你會留什麼？"]}, "mtl": {"1": ["你對我的第一印象是什麼？跟我現在的樣子反差大嗎？", "你是從哪一個瞬間開始，確定自己真的喜歡上我的？", "我做過哪一件很小的事，其實讓你偷偷心動了很久？", "剛認識或剛交往的時候，你曾跟朋友怎麼形容我？", "我身上有沒有哪一個小習慣，是你一開始沒注意、後來卻覺得超可愛的？", "在我們一起去過的地方裡，哪一個回憶讓你現在想起來還會微笑？", "你最喜歡我們手機裡的哪一張合照？為什麼是那一張？", "如果把我們的故事拍成一部電影，你會幫它取什麼片名？", "你最喜歡聽我對你說哪一句話？希望我多說幾次？", "你覺得我穿什麼風格、或在哪種狀態下最吸引你？", "我們之間有沒有哪一個「專屬內梗」，只有我們兩個懂？", "如果可以穿越回我們在一起後的某一天重溫一次，你會選哪一天？", "我送過你、或幫你做過的事情裡，哪一件讓你最難忘？", "你覺得我們兩個人什麼時候「最有默契」？", "如果現在要設計一個只屬於我們兩個人的節日，那天一定要做什麼？", "你最喜歡我們相處時的哪一個小習慣或固定儀式？", "有沒有哪一刻，讓你突然覺得「還好身邊的人是你」？", "如果要用三個詞形容我們現在的關係氛圍，你會選哪三個？"], "2": ["說好聽的話、陪伴、送禮物、幫忙做事、肢體擁抱——哪一種最能讓你感覺到被愛？", "對你來說，什麼是「真正的安全感」？具體會長什麼樣子？", "在感情裡，你需要多少「完全屬於自己一個人」的獨處時間？", "有沒有一件事是你在感情裡很需要，但平常不太好意思直說的？", "你覺得自己是一個容易吃醋的人嗎？什麼樣的情境最容易踩到你的點？", "上一段感情或過去的經驗，教會你關於「自己真正需要什麼」的一件事是什麼？", "你父母或原生家庭展現的愛情模式裡，有沒有哪一點是你想保留、哪一點是你想避開的？", "對你來說，「承諾」在實際生活行動中代表什麼，而不只是嘴上說說？", "當你對一件事情感到焦慮或沒自信時，你心裡其實最渴望聽到什麼？", "在我們在一起之後，你覺得你自己身上哪裡變得跟以前不一樣了？", "你覺得「兩個人在一起」最難拿捏的平衡是什麼？", "在別人面前，你最希望我怎麼介紹你，或怎麼跟你互動？", "你覺得你在感情裡，最容易不自覺重複出現的習慣或防禦模式是什麼？", "對你而言，理想的「高質感相處時間」是什麼樣子？", "關於金錢觀、存錢與花錢，你覺得伴侶之間最舒服的共識是什麼？", "有沒有什麼事，是你覺得「哪怕我沒說出口，也很希望你能懂」的？", "你覺得愛一個人時，最容易忽略掉的界線是什麼？", "如果可以問我一個問題、而且保證我會百分之百說實話，你現在最想問什麼？"], "3": ["你心情不好的時候，希望我怎麼做？又有什麼事是希望我「千萬不要做」的？", "吵架或意見不同時，你比較需要先冷靜一下，還是希望當下講開？", "吵完架之後，什麼樣的和好方式最能讓你真正放下、不留疙瘩？", "我用哪一種語氣或表達方式說話時，會讓你覺得特別不舒服或有壓力？", "你有沒有曾經為了怕氣氛變僵，而把真正想說的話吞回去？", "在什麼情況下，會讓你覺得「自己好像沒有被好好聽見」？", "我很忙的時候，什麼樣的小舉動能讓你依然覺得「我心裡有你」？", "當你遇到麻煩或壓力爆表時，你通常比較需要我「給情緒安慰」還是「一起想辦法解決」？", "兩個人都很累、火氣都很大的時候，我們要不要約定一個「先暫停」的暗號？", "我有沒有哪個不經意的小舉動，曾讓你誤會或覺得不被在乎？", "你生病或超級累的時候，最希望我怎麼照顧你？", "你覺得我們在溝通上，做得最好的一點跟最需要一起練習的一點分別是什麼？", "你最欣賞我在面對生活一團糟、或遇到問題時的哪一種處理方式？", "有沒有哪一個瞬間，讓你覺得「你真的有把我放進心裡看懂」？", "我們意見完全相反的時候，你希望我們怎麼一起做出最後的決定？", "你有沒有一直想謝謝我、卻還沒正式說出口的一件事？", "你希望我多注意你日常生活中的哪個細節？", "你覺得我們之間，有沒有什麼話題是一直繞過去、但其實可以溫柔聊開的？"], "4": ["有沒有哪一個瞬間，即使我就在你身邊，你還是突然覺得有點孤單？", "你最害怕在這段關係裡失去什麼？", "你有沒有曾經對我們的未來感到一點點不安？當時在擔心什麼？", "你覺得愛我這件事裡，最讓你覺得困難、需要磨合的地方是什麼？", "五年後，你想像中我們會住在什麼樣的地方、過著怎樣的日常？", "我們一起經歷過最難熬或最考驗默契的一段時間是什麼？", "如果以後我們遇到很大的低潮或瓶頸，什麼會讓你依然想緊握我的手一起走？", "對於結婚、成家、養寵物或未來的生活藍圖，你現在心裡最真實的想法是什麼？", "你有沒有曾經受過什麼傷，到現在偶爾還是會影響你相信別人或愛人的方式？", "和彼此的家人、朋友相處時，你最在意或最期待什麼？", "有沒有一件事，你很希望我們在接下來的一年裡可以一起完成？", "如果我未來遇到很大的人生難關，你最希望我記得你對我說的哪一句話？", "當我們都老了以後，你想像中我們最平凡但最幸福的一天會怎麼過？", "你覺得我身上有哪些潛力或優點，是我自己都沒發現、但你看得很清楚的？", "有沒有哪一個犧牲是你願意為我們做的，而哪一個底線是你絕對不想放棄的？", "如果我們可以一起培養一個長期的小習慣，當作屬於我們的秘密儀式，你會選什麼？", "十年後回頭看今天的我們，你希望我們會微笑著對彼此說什麼？", "聽完我們平時這麼多對話，有沒有一句你一直想對我說、卻總在等對的時機的話？"]}, "afterdark": {"1": ["我平常哪一個不經意的動作或表情，會讓你瞬間覺得很有魅力、甚至有點心癢？", "你覺得我什麼時候最性感：精心打扮的時候，還是剛洗完澡、剛睡醒的樣子？", "在所有親密接觸裡，你最喜歡被我親吻或輕撫的部位是哪裡？", "有沒有哪一次我們的約會或獨處，讓你當時心裡偷偷希望「時間停在這裡、只有我們兩個人」？", "你比較喜歡我們在燈光微暗、慢慢調情的氛圍，還是突然被熱情拉過去的瞬間？", "我穿哪一件衣服（或沒穿什麼風格的衣服）時，最容易讓你忍不住一直盯著看？", "你曾經有過打了一句很撩、很大膽的訊息給我，最後又默默刪掉的經驗嗎？那是什麼？", "如果今晚完全沒有計畫、也沒有任何打擾，你理想中的「微醺夜晚」會怎麼開場？", "你喜歡我用什麼樣的方式「暗示」你我想要了？直接說，還是靠肢體動作？", "關於誇獎你身材或魅力的話，哪一種說法會讓你特別開心、聽不膩？", "一天之中，你通常在什麼時間點最容易有感覺？（剛睡醒、午後慵懶、還是深夜？）", "回憶我們過去的親密時光，有哪一個畫面想起來還是會讓你臉紅心跳？", "你喜歡兩個人在親密之前，先有一段聊天、按摩或小酌暖身嗎？", "如果從 1 到 10 分來打分，此刻要你忍住不親我、繼續玩這個遊戲，有多難忍？"], "2": ["在親密互動裡，你比較喜歡「自己主導節奏」，還是「完全交給我帶領」？", "有沒有哪一個前戲的細節，是你很喜歡、希望我以後多花一點時間停留的？", "你喜歡過程中我發出聲音、多說點悄悄話或情話，還是安靜專注感受彼此的呼吸？", "在親密的時候，我做哪一件事或哪一個眼神，會最容易讓你理智斷線？", "你有沒有曾經在某個完全意想不到的日常瞬間（例如看電影、開車、做飯），突然很想要我？", "對你來說，一場「滿分」的親密體驗，最重要的是節奏感、情感連結，還是新鮮感？", "如果我可以幫你實現一個「這週就能做到」的親密小願望，你會許什麼？", "關於彼此的身體敏感帶，有沒有哪一個地方是我還沒完全開發、其實你很有感覺的？", "你對「突如其來的熱情」接受度高嗎？喜歡哪一種形式的驚喜？", "在親密結束後的「事後溫存」，你最喜歡我怎麼陪你？（抱著聊聊天、幫你吹頭髮、還是靜靜相擁？）", "有沒有什麼在親密過程中的小舉動，其實會讓你有點分心或出戲，可以溫柔提醒我的？", "慢步調的溫柔纏綿，跟急切帶點霸道的熱情，你平常比較偏愛哪一種？還是看心情切換？", "你最喜歡哪一個姿勢或互動角度？是因為感覺最深，還是因為能看著彼此？", "如果現在關掉手機、拉上窗簾，你希望接下來的 30 分鐘怎麼發生？"], "3": ["你有沒有一個藏在心裡、還沒跟我說過的私密幻想或情境？", "如果要挑一個「平常不會發生親密關係」的場景（例如度假飯店陽台、溫泉湯屋、車內），你最想嘗試哪裡？", "對於加入一點新元素（例如角色扮演、眼罩、情趣小物、特定服裝），你的好奇心或接受度大概在哪裡？", "在親密關係裡，有沒有什麼你想試試看、但一直不好意思先開口的事？", "你喜歡在耳邊聽我說什麼樣的「壞話」或私密告白？", "如果今晚交換平時的攻守角色（平常主動的變被動、被動的變主動），你會怎麼安排？", "你覺得我們兩個人在床事契合度上，最讓你上癮、最離不開的地方是什麼？", "有沒有哪一部電影或影集的親密橋段，曾讓你心裡想著「好想跟另一半試試看」？", "對你來說，什麼樣的親密界線是絕對不能碰的？知道彼此的安全界線反而能玩得更放心。", "如果可以設計一場只屬於我們的「兩天一夜私密逃亡旅行」，你會把夜晚怎麼排滿？", "你曾不曾做過跟我們有關的春夢？如果記得的話，偷偷告訴我一點細節？", "在完全信任彼此的前提下，你最想讓我看見你哪一種平常藏起來的樣子？", "這禮拜如果我偷偷準備一個只屬於深夜的小驚喜給你，你會希望偏浪漫溫柔，還是偏火辣刺激？", "聊到這裡，你現在心裡最想對我做的一件事是什麼？（可以說出來，也可以直接做 😉）"]}};
+const BASE_DATA = {"mtw2": {"1": ["如果明天突然多出一天完全不用工作、也不用回訊息的假期，你會怎麼安排？", "最近有沒有一個小習慣，讓你覺得生活變舒服很多？", "如果可以瞬間學會一項完全沒基礎的才藝，你會選什麼？", "在餐廳點餐時，你是「固定點最愛的那一道」還是「每次都要踩點新菜」？", "有沒有一首歌或一種氣味，只要一出現就會瞬間把你拉回某段記憶？", "如果把你平常放鬆的樣子拍成一部短片，片名會叫什麼？", "你手機裡最近一張讓你笑出來、或覺得很療癒的照片是什麼？", "如果要跟十年前的自己吃一頓飯，你會帶他去吃什麼？", "你覺得自己比較像「早起鳥」還是「夜貓子」？哪個時段靈感最好？", "如果可以幫自己的人生加一個「快捷鍵」功能（例如一鍵入睡、一鍵整理房間），你最想要哪個？", "小時候最喜歡看的卡通或節目是什麼？現在還記得哪個片段？", "有沒有一個你很喜歡、但別人可能會覺得有點怪的「罪惡快感」小嗜好？", "如果突然獲得 24 小時免費環球飛行票，你第一站會飛去哪裡吃什麼？", "在打電話給不熟的人之前，你會先在心裡預演要說的話嗎？", "你人生中第一筆自己賺到的錢，是怎麼賺的？拿去買了什麼？", "如果我們要一起開一家店，你覺得我們會賣什麼？誰負責哪一塊？", "你上一次一個人唱歌給自己聽是什麼時候？唱了什麼？", "如果明天醒來可以多一個超能力，但只能用在日常生活小事上，你會選什麼？", "如果你中了 500 萬台幣（不算財富自由，但很夠用），你會怎麼分配這筆錢？", "買東西時，你是「研究評測比價一週的理性派」，還是「看順眼直接結帳的直覺派」？", "如果世界上突然有一項科技或 App 消失，哪一個消失會讓你生活最崩潰？哪一個消失你反而覺得超爽？", "你覺得自己最容易在什麼小事上「莫名其妙很堅持」？", "如果可以選一個虛構世界（動漫、電影、遊戲都可以）去度假一週，你會選哪裡？", "你最討厭但又不得不做的家事是哪一件？如果花錢外包，你最想外包什麼？", "遇到排隊名店要等一小時，你會乖乖排、換一家，還是看當下跟誰一起？", "如果能查看自己人生的任何一項「數據統計」（例如這輩子喝了幾杯咖啡、笑過幾次），你最想查哪一項？"], "2": ["你覺得大多數人對你最大的誤解是什麼？", "有沒有一句別人的讚美，讓你到現在都還記得很清楚？", "過去這一年裡，你對哪一件事的看法有了明顯的改變？", "什麼時候的你，會覺得自己「最像真正的自己」？", "壓力很大、很煩躁的時候，你通常會用什麼方式讓自己好過一點？", "你小時候對「長大」的想像，跟現在真實的樣子差最多的是哪裡？", "有沒有一次失敗或出糗，當時很崩潰，但事後反而很慶幸發生過？", "如果完全拋開經濟與現實限制，你最想嘗試哪一種生活方式？", "你最近一次真心為自己的決定感到驕傲，是因為什麼事？", "在人際相處裡，有什麼是你很需要、卻不太好意思主動開口要的？", "你比較常把哪一種情緒藏起來，不讓身邊的人看出來？", "有沒有一個你曾經很迷戀、後來卻慢慢放下的興趣或夢想？", "你覺得自己身上哪一個優點，其實同時也會帶給你困擾？", "有沒有哪一位老師、朋友或家人，無意間大大影響了你現在的價值觀？", "你希望別人用哪三個詞來形容你這個人？", "最近有沒有一件事一直放在心上，還沒完全放下？", "你覺得自己最近這兩三年，最大的成長是在哪一方面？", "如果要花三分鐘介紹「認識我之前的那段人生」，你一定會提到哪一章？", "做重大決定時，你通常「理性分析」跟「感性直覺」各佔幾成？有沒有哪次違背理性反而選對了？", "你覺得「好朋友」跟「普通熟人」之間，最關鍵的分界線是什麼？", "當身邊的人抱怨一件事、但你很明顯看出問題出在他自己身上時，你通常會直接講還是先順著他？", "你覺得自己比較擅長「忍耐不喜歡的事」，還是「果斷斬斷不適合的關係或環境」？", "有沒有哪一本書、電影或 Podcast，曾經直接改變了你看待世界的方式？", "在工作或專業上，你現在追求的是「成就感」、「高報酬」、還是「下班準時能過自己生活」？", "你覺得一個人最迷人的特質是什麼？（外貌以外的）", "最近這段時間，有沒有哪一件讓你覺得「原來我還蠻厲害的」的小瞬間？"], "3": ["你覺得自己還在試圖向誰（或向自己）證明什麼嗎？", "有沒有什麼事，是你無論如何都不會妥協的底線？", "在什麼情況下，你會突然覺得自己「不夠好」？", "你最害怕失去的是什麼？為什麼它對你這麼重要？", "有沒有一個你曾經堅信不疑、後來卻自己推翻的觀念？", "什麼樣的時刻，會讓你感覺自己明明在人群中卻很孤單？", "有什麼是你很希望被理解，卻覺得很少真正被看見的地方？", "你覺得自己對哪個部分特別嚴格，其實可以稍微放過自己一點？", "回顧成長過程，原生家庭教會你最深的一堂課是什麼？有沒有你想改掉的習慣？", "你做過最勇敢的一次決定是什麼？當時心裡其實在怕什麼？", "有沒有哪一件事，你到現在還在慢慢學習接受它？", "當你遇到很大的挫折或失望時，通常需要什麼才能重新站起來？", "你覺得現在的自己，最需要被提醒的一句話是什麼？", "你心裡有沒有一個一直想做、但還沒鼓起勇氣開始的願望？", "有沒有一個人，是你一直想對他說「謝謝」或「對不起」卻沒說出口的？", "你覺得自己最不想讓別人看到的脆弱面是什麼樣子？", "如果能給 18 歲的自己寫一封只有三句話的信，你會寫什麼？", "有沒有哪一個道理，是你真的吃過虧之後才徹底明白的？", "面對「已經投入很多時間精力、但其實回報不如預期」的事，你容易放手，還是會被沉沒成本綁住？", "你覺得「善良」需要帶點鋒芒嗎？你通常怎麼防止自己被過度消耗？", "有沒有某個時期的自己，是你現在回頭看會很想抱抱他的？", "如果社會評價完全不重要，你現在的生活會有哪一個部分馬上做出改變？", "你覺得自己心裡最容易產生焦慮的來源是什麼？（時間、金錢、人際、健康還是未知？）", "當你意識到自己犯錯或傷害到在意的人時，你內心第一個反應通常是防衛、自責，還是想馬上補救？", "你覺得「成熟」代表什麼？是情緒穩定、能扛責任，還是不再強求每個人都喜歡自己？", "如果必須在「永遠不被背叛，但也不會愛得太深」跟「可能會受傷，但能深刻愛一場」之間選，你怎麼選？"], "4": ["對你來說，怎樣才算是「好好過完這一生」？", "如果可以活到 90 歲，並在最後 60 年保留 30 歲的「身體」或「心智」，你會選哪一個？", "你覺得「自由」跟「安全感」之間，你現在更傾向哪一邊？", "和十年前相比，「成功」這個詞現在對你意味著什麼？", "如果生命只剩下最後一年，你最想刪掉現在生活中的哪三件事？", "你相信「一切都是最好的安排」，還是「人生是靠選擇拼出來的」？", "想到變老這件事，你最期待的部分跟最擔心的部分分別是什麼？", "你希望自己離開這個世界時，身邊的人最常想起你的哪一個畫面？", "你覺得人一定要有遠大的夢想嗎？還是把平凡的日子過好就夠了？", "如果可以提前知道人生所有的結局，你會選擇看劇透，還是保持未知？", "什麼樣的瞬間，會讓你打從心底覺得「活著真好」？", "你現在這個人生階段，最想找到答案的一個問題是什麼？", "你覺得「被愛」跟「有能力去愛」，哪一個對你來說更難？", "如果世界明天歸零重啟，只能保留人類的一種情感或記憶，你會留什麼？", "如果科技能讓你把意識上傳到數位世界獲得永生，但會失去肉體感官，你會選擇上傳嗎？", "你覺得「快樂」是一種需要主動追求的目標，還是把生活過好後的副產品？", "如果能用「少活 5 年」換取「這輩子永遠不必為錢煩惱」，這筆交易你會簽嗎？", "你認為人與人之間的緣分，比較像「命中注定的頻率」，還是「剛好在對的時間點一起努力」？", "如果有一天 AI 能完美模仿人類的情感與陪伴，你覺得人類之間不可取代的價值是什麼？", "你比較害怕「老了之後後悔沒做過什麼」，還是「做了之後承擔不起失敗的代價」？", "如果能消除人生中一段最痛苦的記憶，但代價是同時失去那段經歷帶給你的成長，你會刪掉嗎？", "在「被全世界記住但孤獨一生」與「平凡不被記住但身邊有深愛的人」之間，你的直覺答案是什麼？"]}, "mtl": {"1": ["你對我的第一印象是什麼？跟我現在的樣子反差大嗎？", "你是從哪一個瞬間開始，確定自己真的喜歡上我的？", "我做過哪一件很小的事，其實讓你偷偷心動了很久？", "剛認識或剛交往的時候，你曾跟朋友怎麼形容我？", "我身上有沒有哪一個小習慣，是你一開始沒注意、後來卻覺得超可愛的？", "在我們一起去過的地方裡，哪一個回憶讓你現在想起來還會微笑？", "你最喜歡我們手機裡的哪一張合照？為什麼是那一張？", "如果把我們的故事拍成一部電影，你會幫它取什麼片名？", "你最喜歡聽我對你說哪一句話？希望我多說幾次？", "你覺得我穿什麼風格、或在哪種狀態下最吸引你？", "我們之間有沒有哪一個「專屬內梗」，只有我們兩個懂？", "如果可以穿越回我們在一起後的某一天重溫一次，你會選哪一天？", "我送過你、或幫你做過的事情裡，哪一件讓你最難忘？", "你覺得我們兩個人什麼時候「最有默契」？", "如果現在要設計一個只屬於我們兩個人的節日，那天一定要做什麼？", "你最喜歡我們相處時的哪一個小習慣或固定儀式？", "有沒有哪一刻，讓你突然覺得「還好身邊的人是你」？", "如果要用三個詞形容我們現在的關係氛圍，你會選哪三個？", "如果用兩種動物來比喻我們兩個人，你覺得我像什麼、你像什麼？", "我平常做哪一件很日常的事（例如開車、專心工作、吃東西），會讓你忍不住多看我兩眼？", "你覺得我們兩個最互補的地方是什麼？最像的地方又是什麼？", "有沒有哪次我無意間講的一句話，讓你開心了好幾天？", "如果明天突然可以請假一起去一個台灣縣市兩天一夜，你最想帶我去哪裡吃什麼？", "你覺得我們兩個人在一起的時候，誰比較像「大人」、誰比較像「小孩」？", "我身上有沒有哪一個味道（香水、洗髮精、或單純體味）是你最喜歡的？", "如果要你幫我在你手機裡的聯絡人取一個新綽號，你會改成什麼？"], "2": ["說好聽的話、陪伴、送禮物、幫忙做事、肢體擁抱——哪一種最能讓你感覺到被愛？", "對你來說，什麼是「真正的安全感」？具體會長什麼樣子？", "在感情裡，你需要多少「完全屬於自己一個人」的獨處時間？", "有沒有一件事是你在感情裡很需要，但平常不太好意思直說的？", "你覺得自己是一個容易吃醋的人嗎？什麼樣的情境最容易踩到你的點？", "上一段感情或過去的經驗，教會你關於「自己真正需要什麼」的一件事是什麼？", "你父母或原生家庭展現的愛情模式裡，有沒有哪一點是你想保留、哪一點是你想避開的？", "對你來說，「承諾」在實際生活行動中代表什麼，而不只是嘴上說說？", "當你對一件事情感到焦慮或沒自信時，你心裡其實最渴望聽到什麼？", "在我們在一起之後，你覺得你自己身上哪裡變得跟以前不一樣了？", "你覺得「兩個人在一起」最難拿捏的平衡是什麼？", "在別人面前，你最希望我怎麼介紹你，或怎麼跟你互動？", "你覺得你在感情裡，最容易不自覺重複出現的習慣或防禦模式是什麼？", "對你而言，理想的「高質感相處時間」是什麼樣子？", "關於金錢觀、存錢與花錢，你覺得伴侶之間最舒服的共識是什麼？", "有沒有什麼事，是你覺得「哪怕我沒說出口，也很希望你能懂」的？", "你覺得愛一個人時，最容易忽略掉的界線是什麼？", "如果可以問我一個問題、而且保證我會百分之百說實話，你現在最想問什麼？", "你覺得伴侶之間應該「什麼事都百分之百透明」，還是要保留一點「善意的隱私空間」？", "對你來說，一段長久的感情裡，「激情」、「友誼感」、「戰友默契」這三者怎麼排序？", "關於異性朋友的邊界感，你心裡最清楚的一條紅線畫在哪裡？", "如果我們對某一筆大額消費（例如買車、出國、家電）意見不同，你覺得最理性的決策方式是什麼？", "你覺得「在對方面前完全做自己」跟「為了對方微調自己」之間，比例大概怎麼抓最健康？", "你比較喜歡「儀式感滿滿的節日驚喜」，還是「平常日子裡隨手的小貼心」？", "如果有一天你發現我陷入某個盲點或壞習慣，你會希望用什麼方式提醒我？", "你覺得我們現在的相處裡，哪一個部分讓你覺得最安心、最不需要偽裝？"], "3": ["你心情不好的時候，希望我怎麼做？又有什麼事是希望我「千萬不要做」的？", "吵架或意見不同時，你比較需要先冷靜一下，還是希望當下講開？", "吵完架之後，什麼樣的和好方式最能讓你真正放下、不留疙瘩？", "我用哪一種語氣或表達方式說話時，會讓你覺得特別不舒服或有壓力？", "你有沒有曾經為了怕氣氛變僵，而把真正想說的話吞回去？", "在什麼情況下，會讓你覺得「自己好像沒有被好好聽見」？", "我很忙的時候，什麼樣的小舉動能讓你依然覺得「我心裡有你」？", "當你遇到麻煩或壓力爆表時，你通常比較需要我「給情緒安慰」還是「一起想辦法解決」？", "兩個人都很累、火氣都很大的時候，我們要不要約定一個「先暫停」的暗號？", "我有沒有哪個不經意的小舉動，曾讓你誤會或覺得不被在乎？", "你生病或超級累的時候，最希望我怎麼照顧你？", "你覺得我們在溝通上，做得最好的一點跟最需要一起練習的一點分別是什麼？", "你最欣賞我在面對生活一團糟、或遇到問題時的哪一種處理方式？", "有沒有哪一個瞬間，讓你覺得「你真的有把我放進心裡看懂」？", "我們意見完全相反的時候，你希望我們怎麼一起做出最後的決定？", "你有沒有一直想謝謝我、卻還沒正式說出口的一件事？", "你希望我多注意你日常生活中的哪個細節？", "你覺得我們之間，有沒有什麼話題是一直繞過去、但其實可以溫柔聊開的？", "假設未來我們住在一起，你最不能忍受的「生活習慣地雷」前三名是什麼？（例如牙膏怎麼擠、冷氣溫度、碗什麼時候洗）", "如果我們吵架到一半，有一方講出氣話，你希望事後怎麼修復那句話造成的刺？", "出門旅遊時，你是「行程排滿效率派」還是「睡到自然醒隨性派」？我們要怎麼搭才不會累？", "當兩個人對同一件事「一個很理性分析、一個正在情緒上」時，你覺得怎麼切回同一個頻道最快？", "如果我做了某件事讓你小委屈，但你當下沒說，我平常可以從哪個小跡象看出來？", "你覺得我什麼時候「太客氣」或「想太多」，其實可以直接跟你說就好？", "在我們平常的聊天裡，你最喜歡聊哪一類話題？（時事、幹話、彼此內心、還是未來計畫？）", "如果滿分 10 分，你覺得我們目前的「溝通順暢度」有幾分？差的那幾分可以怎麼一起補上？"], "4": ["有沒有哪一個瞬間，即使我就在你身邊，你還是突然覺得有點孤單？", "你最害怕在這段關係裡失去什麼？", "你有沒有曾經對我們的未來感到一點點不安？當時在擔心什麼？", "你覺得愛我這件事裡，最讓你覺得困難、需要磨合的地方是什麼？", "五年後，你想像中我們會住在什麼樣的地方、過著怎樣的日常？", "我們一起經歷過最難熬或最考驗默契的一段時間是什麼？", "如果以後我們遇到很大的低潮或瓶頸，什麼會讓你依然想緊握我的手一起走？", "對於結婚、成家、養寵物或未來的生活藍圖，你現在心裡最真實的想法是什麼？", "你有沒有曾經受過什麼傷，到現在偶爾還是會影響你相信別人或愛人的方式？", "和彼此的家人、朋友相處時，你最在意或最期待什麼？", "有沒有一件事，你很希望我們在接下來的一年裡可以一起完成？", "如果我未來遇到很大的人生難關，你最希望我記得你對我說的哪一句話？", "當我們都老了以後，你想像中我們最平凡但最幸福的一天會怎麼過？", "你覺得我身上有哪些潛力或優點，是我自己都沒發現、但你看得很清楚的？", "有沒有哪一個犧牲是你願意為我們做的，而哪一個底線是你絕對不想放棄的？", "如果我們可以一起培養一個長期的小習慣，當作屬於我們的秘密儀式，你會選什麼？", "十年後回頭看今天的我們，你希望我們會微笑著對彼此說什麼？", "聽完我們平時這麼多對話，有沒有一句你一直想對我說、卻總在等對的時機的話？", "如果未來遇到工作調動、搬家或職涯重大轉折，你覺得兩個人該怎麼一起權衡？", "想到雙方父母慢慢變老、需要照顧的未來，你心裡有什麼真實的想法或擔心嗎？", "對你來說，怎樣的伴侶才算是「可以一起過一輩子的神隊友」？", "如果幾年後我們進入平淡期、不再像熱戀那樣天天心動，你覺得我們要靠什麼維持熱度？", "你覺得在這段關係裡，我有幫你成為一個「更喜歡自己」的人嗎？", "關於未來的財務規劃（例如共同帳戶、各自管錢、買房或租房），你最理想的藍圖長什麼樣子？", "如果有一天我們必須經歷一段遠距離，你最需要我做到哪三件事來讓你安心？", "現在看著我，如果只能給這段關係許下一個明年一定要實現的願望，你會許什麼？"]}, "afterdark": {"1": ["我平常哪一個不經意的動作或表情，會讓你瞬間覺得很有魅力、甚至有點心癢？", "你覺得我什麼時候最性感：精心打扮的時候，還是剛洗完澡、剛睡醒的樣子？", "在所有親密接觸裡，你最喜歡被我親吻或輕撫的部位是哪裡？", "有沒有哪一次我們的約會或獨處，讓你當時心裡偷偷希望「時間停在這裡、只有我們兩個人」？", "你比較喜歡我們在燈光微暗、慢慢調情的氛圍，還是突然被熱情拉過去的瞬間？", "我穿哪一件衣服（或沒穿什麼風格的衣服）時，最容易讓你忍不住一直盯著看？", "你曾經有過打了一句很撩、很大膽的訊息給我，最後又默默刪掉的經驗嗎？那是什麼？", "如果今晚完全沒有計畫、也沒有任何打擾，你理想中的「微醺夜晚」會怎麼開場？", "你喜歡我用什麼樣的方式「暗示」你我想要了？直接說，還是靠肢體動作？", "關於誇獎你身材或魅力的話，哪一種說法會讓你特別開心、聽不膩？", "一天之中，你通常在什麼時間點最容易有感覺？（剛睡醒、午後慵懶、還是深夜？）", "回憶我們過去的親密時光，有哪一個畫面想起來還是會讓你臉紅心跳？", "你喜歡兩個人在親密之前，先有一段聊天、按摩或小酌暖身嗎？", "如果從 1 到 10 分來打分，此刻要你忍住不親我、繼續玩這個遊戲，有多難忍？", "視覺、聽覺（聲音與呼吸）、觸覺、嗅覺——哪一種感官最容易瞬間點燃你的開關？", "你喜歡被我「從背後抱住耳語」，還是「面對面看著眼睛慢慢靠近」？", "如果我們在外面約會（例如看電影或吃飯），你會喜歡那種偷偷牽手、小動作調情的刺激感嗎？", "親吻的時候，你偏好溫柔慢慢試探的吻，還是霸道一點、讓人喘不過氣的深吻？", "你覺得「音樂」或「香氛／燈光」對親密氣氛的加分大嗎？你理想中的背景氛圍是什麼？", "如果今天要選一款我們平常沒喝過的酒或飲料當作今晚的開場，你想喝哪一種？", "你喜歡我怎麼稱呼你會特別有感覺？（名字、寶貝、還是其他親密稱呼？）", "有沒有哪一個身體部位，其實你平常很少被誇獎，但被我稱讚或觸碰時會特別害羞開心？", "如果現在給對方 30 秒，只能用眼神和動作（不能說話）表達「我現在很想要你」，你會怎麼做？", "一起洗澡對你來說，是「單純放鬆的日常」，還是「很棒的前戲開場」？"], "2": ["在親密互動裡，你比較喜歡「自己主導節奏」，還是「完全交給我帶領」？", "有沒有哪一個前戲的細節，是你很喜歡、希望我以後多花一點時間停留的？", "你喜歡過程中我發出聲音、多說點悄悄話或情話，還是安靜專注感受彼此的呼吸？", "在親密的時候，我做哪一件事或哪一個眼神，會最容易讓你理智斷線？", "你有沒有曾經在某個完全意想不到的日常瞬間（例如看電影、開車、做飯），突然很想要我？", "對你來說，一場「滿分」的親密體驗，最重要的是節奏感、情感連結，還是新鮮感？", "如果我可以幫你實現一個「這週就能做到」的親密小願望，你會許什麼？", "關於彼此的身體敏感帶，有沒有哪一個地方是我還沒完全開發、其實你很有感覺的？", "你對「突如其來的熱情」接受度高嗎？喜歡哪一種形式的驚喜？", "在親密結束後的「事後溫存」，你最喜歡我怎麼陪你？（抱著聊聊天、幫你吹頭髮、還是靜靜相擁？）", "有沒有什麼在親密過程中的小舉動，其實會讓你有點分心或出戲，可以溫柔提醒我的？", "慢步調的溫柔纏綿，跟急切帶點霸道的熱情，你平常比較偏愛哪一種？還是看心情切換？", "你最喜歡哪一個姿勢或互動角度？是因為感覺最深，還是因為能看著彼此？", "如果現在關掉手機、拉上窗簾，你希望接下來的 30 分鐘怎麼發生？", "理性討論一下：如果兩個人剛好「一個想要、一個今天超累」，你覺得怎麼拒絕最不會傷到對方的自尊心？", "在親密過程中，你喜歡我直接問「這樣舒服嗎／要不要大力一點」，還是喜歡我靠觀察你的反應去抓？", "你覺得「快速、衝動的一次」跟「花上一兩個小時慢慢享受」相比，平常哪一種更讓你回味？", "有沒有某個親密動作，你其實很想幫我做、或想讓我幫你做，但還沒開口提過？", "你對於「開著一點小夜燈看清楚彼此」還是「全暗專注在觸感」比較偏好哪一種？", "在過程中，被對方抓著手、捧著臉、或是輕咬耳朵／脖子——哪一個最讓你起雞皮疙瘩？", "你覺得我們目前的親密頻率，對你來說是「剛剛好」、「還可以多一點」，還是看當週累不累？", "如果要在床上加一個「安全暗號」或「加速暗號」，你會想設定什麼可愛或好笑的詞？", "親密時，你比較喜歡身體緊緊貼在一起沒有縫隙，還是留一點距離能看著對方的表情？", "老實說，你覺得我哪一個親密技巧最讓你招架不住？可以給我打個分或一點升級建議嗎？"], "3": ["你有沒有一個藏在心裡、還沒跟我說過的私密幻想或情境？", "如果要挑一個「平常不會發生親密關係」的場景（例如度假飯店陽台、溫泉湯屋、車內），你最想嘗試哪裡？", "對於加入一點新元素（例如角色扮演、眼罩、情趣小物、特定服裝），你的好奇心或接受度大概在哪裡？", "在親密關係裡，有沒有什麼你想試試看、但一直不好意思先開口的事？", "你喜歡在耳邊聽我說什麼樣的「壞話」或私密告白？", "如果今晚交換平時的攻守角色（平常主動的變被動、被動的變主動），你會怎麼安排？", "你覺得我們兩個人在床事契合度上，最讓你上癮、最離不開的地方是什麼？", "有沒有哪一部電影或影集的親密橋段，曾讓你心裡想著「好想跟另一半試試看」？", "對你來說，什麼樣的親密界線是絕對不能碰的？知道彼此的安全界線反而能玩得更放心。", "如果可以設計一場只屬於我們的「兩天一夜私密逃亡旅行」，你會把夜晚怎麼排滿？", "你曾不曾做過跟我們有關的春夢？如果記得的話，偷偷告訴我一點細節？", "在完全信任彼此的前提下，你最想讓我看見你哪一種平常藏起來的樣子？", "這禮拜如果我偷偷準備一個只屬於深夜的小驚喜給你，你會希望偏浪漫溫柔，還是偏火辣刺激？", "聊到這裡，你現在心裡最想對我做的一件事是什麼？（可以說出來，也可以直接做 😉）", "如果今晚玩一個「15 分鐘完全服從遊戲」（在安全界線內），當主導者的時候，你會對另一方下什麼指令？", "對於「被矇住眼睛、完全不知道下一個觸碰會落在哪裡」的感官剝奪體驗，你會覺得緊張還是很興奮？", "如果有機會一起挑一件「只穿給對方看」的戰服或睡衣，你腦中第一個浮現的風格是什麼？", "你會喜歡在親密過程中，透過鏡子看到我們兩個人在一起的畫面嗎？", "關於「輕度支配與臣服（Dom/Sub）」的張力，你覺得自己內心偏向掌控對方、被對方掌控，還是兩邊都想試試？", "如果要你設計一個「只有我們兩個人的深夜賭注」（輸的人要答應一個親密要求），你會設什麼懲罰？", "有沒有什麼比較大膽、平常看起來很正經的你絕對不會說出口，但其實偷偷覺得很性感的癖好？", "對你來說，「性」跟「愛」在我們之間是怎麼互相影響的？有沒有哪一次親密讓你覺得心靈特別靠近？", "如果我們要列一張「兩個人想一起解鎖的 18+ 願望清單」，你現在立刻會寫下哪兩項？", "如果現在立刻結束這個卡牌遊戲，你希望我先對你做的第一個動作是什麼？"]}};
 
 const DECK_META = {
   mtw2: {
@@ -882,28 +895,54 @@ const DECK_META = {
 };
 
 const STORAGE_KEYS = {
-  favs: "deepTalk_favs_v2",
-  custom: "deepTalk_custom_v2",
-  players: "deepTalk_players_v2"
+  played: "deepTalk_played_v3",
+  custom: "deepTalk_custom_v3",
+  players: "deepTalk_players_v3"
 };
 
 let state = {
   deck: "mtw2",
   level: "mix",
-  mode: "blind", // blind | browse
+  mode: "blind",
   ageVerified: false,
   pendingDeck: null,
-  players: JSON.parse(localStorage.getItem(STORAGE_KEYS.players) || '["玩家 A", "玩家 B"]'),
+  players: JSON.parse(localStorage.getItem(STORAGE_KEYS.players) || '["Fennel", "Jason"]'),
   turn: 0,
-  currentCard: null, // { deck, levelId, text, reversed, assignedTo }
-  pools: {}, // key: deck_level -> array of { levelId, text }
-  drawnCount: {}, // for heat meter in afterdark
-  propsUsed: {}, // key: levelId_playerIdx -> { reverse, assign, skip }
-  favs: JSON.parse(localStorage.getItem(STORAGE_KEYS.favs) || "[]"),
+  currentCard: null,
+  pools: {},
+  propsUsed: {},
+  played: JSON.parse(localStorage.getItem(STORAGE_KEYS.played) || "[]"),
   custom: JSON.parse(localStorage.getItem(STORAGE_KEYS.custom) || "[]")
 };
 
 const $ = (id) => document.getElementById(id);
+
+function savePlayed() {
+  localStorage.setItem(STORAGE_KEYS.played, JSON.stringify(state.played));
+}
+
+function isPlayed(text) {
+  return state.played.some((p) => p.text === text);
+}
+
+function markPlayed(item) {
+  if (!isPlayed(item.text)) {
+    state.played.unshift({
+      deck: item.deck,
+      levelId: item.levelId,
+      text: item.text
+    });
+    savePlayed();
+  }
+}
+
+function unmarkPlayed(text) {
+  const idx = state.played.findIndex((p) => p.text === text);
+  if (idx >= 0) {
+    state.played.splice(idx, 1);
+    savePlayed();
+  }
+}
 
 function showToast(msg) {
   const t = $("toast");
@@ -933,6 +972,10 @@ function getAllQuestionsFor(deck, levelId) {
   return list;
 }
 
+function getUnplayedQuestionsFor(deck, levelId) {
+  return getAllQuestionsFor(deck, levelId).filter((q) => !isPlayed(q.text));
+}
+
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -949,7 +992,10 @@ function getPoolKey(deck = state.deck, level = state.level) {
 function ensurePool(deck = state.deck, level = state.level, forceReset = false) {
   const key = getPoolKey(deck, level);
   if (forceReset || !state.pools[key]) {
-    state.pools[key] = shuffle(getAllQuestionsFor(deck, level));
+    state.pools[key] = shuffle(getUnplayedQuestionsFor(deck, level));
+  } else {
+    // Filter out anything newly marked played from another level/mix
+    state.pools[key] = state.pools[key].filter((q) => !isPlayed(q.text));
   }
   return state.pools[key];
 }
@@ -967,14 +1013,14 @@ function getPropsState() {
   return state.propsUsed[key];
 }
 
-function updateTotalSubtitle() {
+function updateHeaderStats() {
   const totalBase = Object.values(BASE_DATA).reduce(
     (acc, d) => acc + Object.values(d).reduce((a, arr) => a + arr.length, 0),
     0
   );
   const total = totalBase + state.custom.length;
-  $("deckSubtitle").textContent = `共 ${total} 題雙人互動版・支援混合隨機`;
-  $("favCount").textContent = state.favs.length;
+  $("deckSubtitle").textContent = `共 ${total} 題・已聊 ${state.played.length} 題（跨日不重複）`;
+  $("playedCount").textContent = state.played.length;
 }
 
 function renderLevels() {
@@ -999,6 +1045,7 @@ function renderSubPanel() {
   const panel = $("subPanel");
   const pool = ensurePool();
   const total = getAllQuestionsFor(state.deck, state.level).length;
+  const playedHere = total - pool.length;
 
   if (state.deck === "mtw2") {
     panel.innerHTML = `
@@ -1006,7 +1053,7 @@ function renderSubPanel() {
         <div class="player-chip">
           <span>輪到</span>
           <span class="player-badge">${state.players[state.turn]}</span>
-          <span style="color:var(--text-muted);font-weight:500;">剩 ${pool.length}/${total}</span>
+          <span style="color:var(--text-muted);font-weight:500;">未聊 ${pool.length}/${total}</span>
         </div>
         <div style="display:flex;gap:6px;">
           <button class="mini-btn" id="btnSwitchTurn">換人</button>
@@ -1023,7 +1070,7 @@ function renderSubPanel() {
   } else if (state.deck === "mtl") {
     panel.innerHTML = `
       <div class="mode-switch">
-        <span style="color:var(--text-muted);font-weight:700;">本區剩餘 ${pool.length} / ${total} 題</span>
+        <span style="color:var(--text-muted);font-weight:700;">本區未聊 ${pool.length} / ${total} 題</span>
         <div class="seg-ctrl">
           <button class="seg-btn ${state.mode === 'blind' ? 'active' : ''}" id="btnModeBlind">🎲 盲抽</button>
           <button class="seg-btn ${state.mode === 'browse' ? 'active' : ''}" id="btnModeBrowse">📋 自由挑題</button>
@@ -1033,12 +1080,11 @@ function renderSubPanel() {
     $("btnModeBlind").onclick = () => { state.mode = "blind"; renderAll(); };
     $("btnModeBrowse").onclick = () => { state.mode = "browse"; renderAll(); };
   } else {
-    const drawn = state.drawnCount[getPoolKey()] || 0;
-    const pct = total ? Math.min(100, Math.round((drawn / Math.min(total, 10)) * 100)) : 0;
+    const pct = total ? Math.min(100, Math.round((playedHere / Math.min(total, 12)) * 100)) : 0;
     panel.innerHTML = `
       <div class="heat-wrap">
         <div class="heat-top">
-          <span>🔥 深夜升溫進度（已聊 ${drawn} 題）</span>
+          <span>🔥 深夜升溫（本區已聊 ${playedHere} / ${total}）</span>
           <div class="seg-ctrl">
             <button class="seg-btn ${state.mode === 'blind' ? 'active' : ''}" id="btnModeBlind">🎲 盲抽</button>
             <button class="seg-btn ${state.mode === 'browse' ? 'active' : ''}" id="btnModeBrowse">📋 挑題</button>
@@ -1089,19 +1135,20 @@ function renderCardOrBrowse() {
     const listEl = $("browseList");
     listEl.innerHTML = "";
     allQ.forEach((item) => {
+      const played = isPlayed(item.text);
       const div = document.createElement("div");
-      div.className = "browse-item";
-      const isFav = state.favs.some((f) => f.text === item.text);
+      div.className = "browse-item" + (played ? " is-played" : "");
       div.innerHTML = `
         <div class="browse-item-top">
           <span>${getLevelShort(item.deck, item.levelId)}${item.isCustom ? "・自訂" : ""}</span>
-          <span>${isFav ? "❤️" : "點選展開"}</span>
+          <span>${played ? "✓ 已聊過" : "點選展開"}</span>
         </div>
         <div class="browse-item-q">${item.text}</div>
       `;
       div.onclick = () => {
         state.mode = "blind";
         state.currentCard = { ...item, reversed: false, assignedTo: null };
+        markPlayed(item);
         renderAll();
         setTimeout(() => $("cardInner").classList.add("flipped"), 30);
       };
@@ -1110,11 +1157,11 @@ function renderCardOrBrowse() {
     return;
   }
 
-  // Secondary button for AfterDark ("先跳過")
+  // Secondary button ("留到下次" - available whenever a card is open on any deck!)
   const secBtn = $("btnSecondary");
-  if (state.deck === "afterdark" && state.currentCard) {
+  if (state.currentCard) {
     secBtn.style.display = "block";
-    secBtn.textContent = "先跳過";
+    secBtn.textContent = "留到下次";
   } else {
     secBtn.style.display = "none";
   }
@@ -1126,10 +1173,7 @@ function renderCardOrBrowse() {
       (state.currentCard.isCustom ? "・自訂" : "");
     $("questionText").textContent = state.currentCard.text;
     $("cardDeckLabel").textContent = meta.name;
-    $("remainingLabel").textContent = `剩餘 ${pool.length} 張`;
-
-    const isFav = state.favs.some((f) => f.text === state.currentCard.text);
-    $("btnToggleFav").textContent = isFav ? "❤️" : "🤍";
+    $("remainingLabel").textContent = `本區未聊 ${pool.length} 張`;
 
     const banner = $("propBanner");
     const msgs = [];
@@ -1151,8 +1195,14 @@ function renderCardOrBrowse() {
 function drawNextCard() {
   let pool = ensurePool();
   if (pool.length === 0) {
-    showToast("這疊抽完囉！已為你自動重新洗牌");
-    pool = ensurePool(state.deck, state.level, true);
+    const allInScope = getAllQuestionsFor(state.deck, state.level);
+    if (confirm("這一區的題目全部都聊完囉！要重置這一區的「已聊紀錄」重新洗牌嗎？")) {
+      allInScope.forEach((q) => unmarkPlayed(q.text));
+      pool = ensurePool(state.deck, state.level, true);
+      showToast("已重置本區紀錄並重新洗牌！");
+    } else {
+      return;
+    }
   }
 
   const cardInner = $("cardInner");
@@ -1161,12 +1211,9 @@ function drawNextCard() {
   const doSwap = () => {
     const next = pool.pop();
     state.currentCard = { ...next, reversed: false, assignedTo: null };
+    markPlayed(next);
 
-    if (state.deck === "afterdark") {
-      const k = getPoolKey();
-      state.drawnCount[k] = (state.drawnCount[k] || 0) + 1;
-    }
-
+    updateHeaderStats();
     renderSubPanel();
     renderCardOrBrowse();
     renderProps();
@@ -1186,7 +1233,7 @@ function renderAll() {
   document.querySelectorAll(".deck-tab").forEach((b) => {
     b.classList.toggle("active", b.dataset.deck === state.deck);
   });
-  updateTotalSubtitle();
+  updateHeaderStats();
   renderLevels();
   renderSubPanel();
   renderCardOrBrowse();
@@ -1225,32 +1272,31 @@ $("btnAgeConfirm").onclick = () => {
 };
 
 // Card click & Draw button
-$("cardScene").onclick = (e) => {
-  if (e.target.closest("#btnToggleFav")) return;
-  drawNextCard();
-};
+$("cardScene").onclick = () => drawNextCard();
 $("btnDraw").onclick = drawNextCard;
 
-// Reshuffle
+// Reshuffle unplayed pool
 $("btnReshuffle").onclick = () => {
   ensurePool(state.deck, state.level, true);
   state.currentCard = null;
   $("cardInner").classList.remove("flipped");
   renderAll();
-  showToast("已重新洗牌！");
+  showToast("已重新洗牌（保留已聊紀錄）");
 };
 
-// AfterDark gentle skip (put back in pool)
+// Save for later (unmark played & return to bottom of pool)
 $("btnSecondary").onclick = () => {
-  if (state.deck === "afterdark" && state.currentCard) {
+  if (state.currentCard) {
+    const card = state.currentCard;
+    unmarkPlayed(card.text);
     const pool = ensurePool();
     pool.unshift({
-      deck: state.currentCard.deck,
-      levelId: state.currentCard.levelId,
-      text: state.currentCard.text,
-      isCustom: state.currentCard.isCustom
+      deck: card.deck,
+      levelId: card.levelId,
+      text: card.text,
+      isCustom: card.isCustom
     });
-    showToast("已先跳過，保留到之後再聊");
+    showToast("已放回未聊牌堆，留到下次再聊");
     drawNextCard();
   }
 };
@@ -1281,30 +1327,18 @@ $("propSkip").onclick = () => {
   const p = getPropsState();
   if (p.skip || !state.currentCard) return;
   p.skip = true;
+  // Return skipped card to unplayed so it isn't lost forever
+  unmarkPlayed(state.currentCard.text);
+  const pool = ensurePool();
+  pool.unshift({
+    deck: state.currentCard.deck,
+    levelId: state.currentCard.levelId,
+    text: state.currentCard.text,
+    isCustom: state.currentCard.isCustom
+  });
   renderProps();
-  showToast("⏭️ 使用跳過卡，直接換下一題");
+  showToast("⏭️ 使用跳過卡，換下一題");
   drawNextCard();
-};
-
-// Favorite toggle
-$("btnToggleFav").onclick = (e) => {
-  e.stopPropagation();
-  if (!state.currentCard) return;
-  const idx = state.favs.findIndex((f) => f.text === state.currentCard.text);
-  if (idx >= 0) {
-    state.favs.splice(idx, 1);
-    showToast("已取消收藏");
-  } else {
-    state.favs.unshift({
-      deck: state.currentCard.deck,
-      levelId: state.currentCard.levelId,
-      text: state.currentCard.text
-    });
-    showToast("已加入我的收藏 ❤️");
-  }
-  localStorage.setItem(STORAGE_KEYS.favs, JSON.stringify(state.favs));
-  updateTotalSubtitle();
-  renderCardOrBrowse();
 };
 
 // Nicknames modal
@@ -1315,8 +1349,8 @@ function openNameModal() {
 }
 $("btnNameCancel").onclick = () => $("nameModal").classList.remove("show");
 $("btnNameSave").onclick = () => {
-  const p1 = $("inputP1").value.trim() || "玩家 A";
-  const p2 = $("inputP2").value.trim() || "玩家 B";
+  const p1 = $("inputP1").value.trim() || "Fennel";
+  const p2 = $("inputP2").value.trim() || "Jason";
   state.players = [p1, p2];
   localStorage.setItem(STORAGE_KEYS.players, JSON.stringify(state.players));
   $("nameModal").classList.remove("show");
@@ -1324,38 +1358,55 @@ $("btnNameSave").onclick = () => {
   showToast("已更新暱稱");
 };
 
-// Favorites modal
-$("btnFavModal").onclick = () => {
-  const list = $("favList");
+// Played History Modal
+function renderHistoryModal() {
+  const list = $("historyList");
   list.innerHTML = "";
-  if (!state.favs.length) {
-    list.innerHTML = '<p style="text-align:center;padding:16px 0;">還沒有收藏的題目，抽到喜歡的就點右上角愛心吧！</p>';
+  if (!state.played.length) {
+    list.innerHTML = '<p style="text-align:center;padding:16px 0;">還沒有已聊過的題目，抽第一張牌開始吧！</p>';
   } else {
-    state.favs.forEach((f, i) => {
+    state.played.forEach((item) => {
       const div = document.createElement("div");
-      div.className = "fav-item";
+      div.className = "history-item";
       div.innerHTML = `
         <div>
           <div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:4px;">
-            ${DECK_META[f.deck].name}・${getLevelShort(f.deck, f.levelId)}
+            ${DECK_META[item.deck].name}・${getLevelShort(item.deck, item.levelId)}
           </div>
-          <div>${f.text}</div>
+          <div>${item.text}</div>
         </div>
-        <button class="mini-btn" data-idx="${i}">刪除</button>
+        <button class="mini-btn" style="flex-shrink:0;">放回牌堆</button>
       `;
       div.querySelector("button").onclick = () => {
-        state.favs.splice(i, 1);
-        localStorage.setItem(STORAGE_KEYS.favs, JSON.stringify(state.favs));
-        updateTotalSubtitle();
-        renderCardOrBrowse();
-        $("btnFavModal").click();
+        unmarkPlayed(item.text);
+        state.pools = {};
+        renderAll();
+        renderHistoryModal();
+        showToast("已放回未聊牌堆");
       };
       list.appendChild(div);
     });
   }
-  $("favModal").classList.add("show");
+}
+
+$("btnHistoryModal").onclick = () => {
+  renderHistoryModal();
+  $("historyModal").classList.add("show");
 };
-$("btnFavClose").onclick = () => $("favModal").classList.remove("show");
+$("btnHistoryClose").onclick = () => $("historyModal").classList.remove("show");
+$("btnClearHistory").onclick = () => {
+  if (!state.played.length) return;
+  if (confirm("確定要清空所有「已聊過」紀錄，讓全部題目都能重新被抽到嗎？")) {
+    state.played = [];
+    savePlayed();
+    state.pools = {};
+    state.currentCard = null;
+    $("cardInner").classList.remove("flipped");
+    renderAll();
+    renderHistoryModal();
+    showToast("已清空所有已聊紀錄");
+  }
+};
 
 // Custom Question modal
 function populateCustomLevels() {
@@ -1389,7 +1440,6 @@ $("btnAddSave").onclick = () => {
   }
   state.custom.push({ deck, levelId, text });
   localStorage.setItem(STORAGE_KEYS.custom, JSON.stringify(state.custom));
-  // Reset affected pools so new question enters immediately
   delete state.pools[`${deck}_${levelId}`];
   delete state.pools[`${deck}_mix`];
   $("addModal").classList.remove("show");
@@ -1402,7 +1452,7 @@ $("btnHelpModal").onclick = () => $("helpModal").classList.add("show");
 $("btnHelpClose").onclick = () => $("helpModal").classList.remove("show");
 
 // Backdrop tap to close
-["favModal", "addModal", "helpModal", "nameModal"].forEach((id) => {
+["historyModal", "addModal", "helpModal", "nameModal"].forEach((id) => {
   $(id).onclick = (e) => {
     if (e.target.id === id) $(id).classList.remove("show");
   };

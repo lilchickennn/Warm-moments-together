@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>深刻對話卡牌｜Fennel &amp; Jason 專屬版</title>
+<title>深刻對話卡牌｜Fennel &amp; Jason 雲端同步版</title>
 <style>
   :root {
     --bg: #FAF6F0;
@@ -19,6 +19,7 @@
     --card-front-bg: #FFFFFF;
     --shadow: 0 10px 28px rgba(44, 36, 30, 0.09);
     --danger: #D1495B;
+    --ok: #2E8B57;
     --radius: 20px;
   }
 
@@ -50,6 +51,7 @@
     --card-back-bg: linear-gradient(145deg, #472159 0%, #1F1035 100%);
     --card-front-bg: #1E1836;
     --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --ok: #4FD18B;
   }
 
   * {
@@ -83,19 +85,23 @@
     align-items: center;
     justify-content: space-between;
     padding: 8px 0 10px;
-    gap: 8px;
+    gap: 6px;
   }
 
   .brand {
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
 
   .brand h1 {
     margin: 0;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .brand span {
@@ -106,7 +112,8 @@
 
   .top-actions {
     display: flex;
-    gap: 6px;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .icon-btn {
@@ -114,8 +121,8 @@
     background: var(--surface);
     color: var(--text);
     border-radius: 12px;
-    padding: 7px 10px;
-    font-size: 13px;
+    padding: 7px 9px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -125,6 +132,22 @@
 
   .icon-btn:active {
     transform: scale(0.96);
+  }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    display: inline-block;
+  }
+  .sync-dot.ok { background: var(--ok); }
+  .sync-dot.syncing { background: var(--accent); animation: pulse 1s infinite; }
+  .sync-dot.err { background: var(--danger); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
   }
 
   /* Deck Tabs */
@@ -193,7 +216,7 @@
     border-color: transparent;
   }
 
-  /* Sub Bar (Turn / Mode / Progress) */
+  /* Sub Bar */
   .sub-panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -579,7 +602,7 @@
   .modal {
     width: 100%;
     max-width: 440px;
-    max-height: 82dvh;
+    max-height: 84dvh;
     overflow-y: auto;
     background: var(--surface);
     color: var(--text);
@@ -596,13 +619,13 @@
 
   .modal p {
     margin: 0 0 12px;
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.55;
     color: var(--text-muted);
   }
 
   .field {
-    margin-bottom: 12px;
+    margin-bottom: 11px;
   }
 
   .field label {
@@ -625,14 +648,30 @@
   }
 
   .field textarea {
-    min-height: 84px;
+    min-height: 80px;
     resize: vertical;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .status-box {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin-bottom: 12px;
   }
 
   .modal-actions {
     display: flex;
     gap: 8px;
-    margin-top: 14px;
+    margin-top: 12px;
+    flex-wrap: wrap;
   }
 
   .history-list {
@@ -686,9 +725,12 @@
   <header class="topbar">
     <div class="brand">
       <h1>Fennel &amp; Jason 深刻卡牌</h1>
-      <span id="deckSubtitle">共 276 題・跨日自動記憶不重複</span>
+      <span id="deckSubtitle">共 276 題・載入中...</span>
     </div>
     <div class="top-actions">
+      <button class="icon-btn" id="btnSyncModal" title="GitHub 雲端同步">
+        <span class="sync-dot" id="syncDot"></span> ☁️
+      </button>
       <button class="icon-btn" id="btnHistoryModal" title="已聊過紀錄">📜 <span id="playedCount">0</span></button>
       <button class="icon-btn" id="btnAddModal" title="自訂題目">➕</button>
       <button class="icon-btn" id="btnHelpModal" title="規則說明">❓</button>
@@ -708,7 +750,7 @@
   <!-- Sub Panel -->
   <section class="sub-panel" id="subPanel"></section>
 
-  <!-- Stage: Card View or Browse View -->
+  <!-- Stage -->
   <main class="stage">
     <div class="card-scene" id="cardScene">
       <div class="card-inner" id="cardInner">
@@ -720,7 +762,7 @@
         <div class="card-face card-front">
           <div class="card-meta">
             <span class="tag-badge" id="cardLevelTag">★ 一星</span>
-            <span class="played-pill" id="cardStatusTag">✓ 已自動記住</span>
+            <span class="played-pill" id="cardStatusTag">☁️ 準備同步</span>
           </div>
           <div class="question-wrap">
             <div class="question-text" id="questionText">點擊下方抽牌開始今晚的對話</div>
@@ -734,7 +776,7 @@
       </div>
     </div>
 
-    <!-- Free Browse List (for MTL & AfterDark) -->
+    <!-- Free Browse List -->
     <div class="browse-list" id="browseList"></div>
   </main>
 
@@ -766,10 +808,45 @@
 <div class="modal-backdrop center" id="ageModal">
   <div class="modal">
     <h2>🌙 進入《深夜對話限定版》</h2>
-    <p>本系列包含 18 歲以上伴侶限定的親密、情慾與感官探索提問。所有題目皆採漸進式引導，任何時候都能點「留到下次」把題目放回未聊牌堆。</p>
+    <p>本系列包含 18 歲以上伴侶限定的親密、情慾與感官探索提問。任何時候都能點「留到下次」把題目放回未聊牌堆。</p>
     <div class="modal-actions">
       <button class="secondary-btn" style="flex:1" id="btnAgeCancel">先回上一頁</button>
       <button class="primary-btn" style="flex:1" id="btnAgeConfirm">進入深夜模式</button>
+    </div>
+  </div>
+</div>
+
+<!-- GitHub Cloud Sync Modal -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal">
+    <h2>☁️ GitHub 雲端同步（無痕模式專用）</h2>
+    <div class="status-box" id="syncStatusText">狀態：尚未設定 GitHub Token（目前為本機暫存模式）</div>
+    <p>透過 Fine-grained PAT 直接讀寫你的 GitHub Repo 內的 <code>progress.json</code>。設定完成後按「複製專屬無痕連結」貼進 LINE 記事本，之後兩支手機用無痕模式點開就會自動同步。</p>
+    <div class="field-row">
+      <div class="field">
+        <label>GitHub 帳號 (Owner)</label>
+        <input type="text" id="ghOwner" placeholder="例如：yourname" />
+      </div>
+      <div class="field">
+        <label>Repo 名稱</label>
+        <input type="text" id="ghRepo" placeholder="例如：deep-talk" />
+      </div>
+    </div>
+    <div class="field">
+      <label>存檔路徑 (File Path)</label>
+      <input type="text" id="ghPath" placeholder="progress.json" />
+    </div>
+    <div class="field">
+      <label>Fine-grained PAT (僅需該 Repo Contents 讀寫權限)</label>
+      <input type="password" id="ghToken" placeholder="github_pat_..." />
+    </div>
+    <div class="modal-actions">
+      <button class="primary-btn" style="flex:1" id="btnGhConnect">連線並同步</button>
+      <button class="secondary-btn" id="btnGhPullNow">立即拉取</button>
+    </div>
+    <div class="modal-actions">
+      <button class="secondary-btn" style="flex:1" id="btnGhCopyLink">🔗 複製專屬無痕連結</button>
+      <button class="secondary-btn" id="btnSyncClose">關閉</button>
     </div>
   </div>
 </div>
@@ -793,11 +870,11 @@
   </div>
 </div>
 
-<!-- Played History Modal (Replaces Favorites) -->
+<!-- Played History Modal -->
 <div class="modal-backdrop" id="historyModal">
   <div class="modal">
-    <h2>📜 已聊過紀錄（跨日不重複）</h2>
-    <p>每次抽過的題目會自動記在手機裡，下次重開網頁也不會抽到重複的。想再聊一次可以點「放回牌堆」。</p>
+    <h2>📜 已聊過紀錄</h2>
+    <p>抽過的題目會自動記錄並同步到 GitHub（若已連線），跨日或無痕模式重開也不會重複。想重玩某題可點「放回牌堆」。</p>
     <div id="historyList" class="history-list"></div>
     <div class="modal-actions">
       <button class="secondary-btn mini-btn danger" id="btnClearHistory">全部重置</button>
@@ -836,15 +913,15 @@
 <!-- Help Modal -->
 <div class="modal-backdrop" id="helpModal">
   <div class="modal">
-    <h2>📖 玩法與功能說明</h2>
-    <p><strong>📜 跨日不重複紀錄：</strong>取代原本的收藏功能！抽過的題目會自動存進手機，隔天或下週再打開也不會抽到玩過的題目。按「留到下次」或「跳過卡」的題目則會放回未聊牌堆。</p>
-    <p><strong>🎲 混合隨機模式：</strong>把該系列所有星等／愛心／階段混在一起抽，左上角會顯示該題原本的等級。</p>
+    <h2>📖 玩法與同步說明</h2>
+    <p><strong>☁️ GitHub 雲端同步（無痕模式）：</strong>點右上角 ☁️ 輸入 Fine-grained PAT 後，點「複製專屬無痕連結」存進 LINE 記事本。兩支手機同時開也沒問題，系統會在寫入前自動合併最新進度並處理衝突，且每 20 秒與切回畫面時自動拉取最新進度。</p>
+    <p><strong>🎲 混合隨機模式：</strong>把該系列所有星等／愛心／階段混在一起抽，卡片左上角會標示該題原本的等級。</p>
     <p><strong>✨ 深刻地認識一個人 2（道具卡）：</strong>每切換等級，Fennel 與 Jason 各重置一次道具卡。<br>
       • <strong>🔄 反轉卡：</strong>把題目意思反過來答。<br>
       • <strong>👉 指定卡：</strong>這題改由另一位回答。<br>
       • <strong>⏭️ 跳過卡：</strong>直接換下一題（原題放回未聊）。
     </p>
-    <p><strong>💗 深刻地愛上一個人 / 🌙 深夜限定版：</strong>支援「🎲 盲抽」與「📋 自由挑題」，已聊過的題目在挑題列表中會呈現半透明標記。</p>
+    <p><strong>💗 深刻地愛上一個人 / 🌙 深夜限定版：</strong>支援「🎲 盲抽」與「📋 自由挑題」，已聊過的題目會呈現半透明標記。</p>
     <div class="modal-actions">
       <button class="primary-btn" style="flex:1" id="btnHelpClose">我知道了</button>
     </div>
@@ -895,9 +972,68 @@ const DECK_META = {
 };
 
 const STORAGE_KEYS = {
-  played: "deepTalk_played_v3",
-  custom: "deepTalk_custom_v3",
-  players: "deepTalk_players_v3"
+  played: "deepTalk_played_v4",
+  custom: "deepTalk_custom_v4",
+  players: "deepTalk_players_v4",
+  gh: "deepTalk_gh_v4"
+};
+
+// Safe localStorage wrapper for strict incognito environments
+function safeGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function safeSet(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {}
+}
+
+// Auto-detect GitHub Pages owner/repo from URL
+function detectGitHubFromLocation() {
+  const host = window.location.hostname || "";
+  const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
+  if (host.endsWith(".github.io")) {
+    const owner = host.replace(".github.io", "");
+    const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
+    return { owner, repo };
+  }
+  return { owner: "", repo: "" };
+}
+
+function parseHashParams() {
+  const hash = (window.location.hash || "").replace(/^#/, "");
+  const params = new URLSearchParams(hash);
+  return {
+    owner: params.get("owner") || "",
+    repo: params.get("repo") || "",
+    path: params.get("path") || "",
+    token: params.get("token") || ""
+  };
+}
+
+function initGhConfig() {
+  const detected = detectGitHubFromLocation();
+  const saved = safeGet(STORAGE_KEYS.gh, {});
+  const fromHash = parseHashParams();
+  return {
+    owner: fromHash.owner || saved.owner || detected.owner || "",
+    repo: fromHash.repo || saved.repo || detected.repo || "",
+    path: fromHash.path || saved.path || "progress.json",
+    token: fromHash.token || saved.token || ""
+  };
+}
+
+let ghConfig = initGhConfig();
+let syncState = {
+  status: "idle", // idle | ok | syncing | err
+  lastSyncedAt: null,
+  lastError: "",
+  writeChain: Promise.resolve()
 };
 
 let state = {
@@ -906,19 +1042,219 @@ let state = {
   mode: "blind",
   ageVerified: false,
   pendingDeck: null,
-  players: JSON.parse(localStorage.getItem(STORAGE_KEYS.players) || '["Fennel", "Jason"]'),
+  players: safeGet(STORAGE_KEYS.players, ["Fennel", "Jason"]),
   turn: 0,
   currentCard: null,
   pools: {},
   propsUsed: {},
-  played: JSON.parse(localStorage.getItem(STORAGE_KEYS.played) || "[]"),
-  custom: JSON.parse(localStorage.getItem(STORAGE_KEYS.custom) || "[]")
+  played: safeGet(STORAGE_KEYS.played, []),
+  custom: safeGet(STORAGE_KEYS.custom, [])
 };
 
 const $ = (id) => document.getElementById(id);
 
-function savePlayed() {
-  localStorage.setItem(STORAGE_KEYS.played, JSON.stringify(state.played));
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// UTF-8 safe Base64 helpers
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin);
+}
+function base64ToUtf8(b64) {
+  const bin = atob(b64.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function isGhConfigured() {
+  return !!(ghConfig.owner && ghConfig.repo && ghConfig.token);
+}
+
+function setSyncStatus(status, errMsg = "") {
+  syncState.status = status;
+  syncState.lastError = errMsg;
+  if (status === "ok") syncState.lastSyncedAt = new Date();
+  const dot = $("syncDot");
+  dot.className = "sync-dot" + (status !== "idle" ? ` ${status}` : "");
+
+  const cardTag = $("cardStatusTag");
+  if (cardTag) {
+    if (!isGhConfigured()) cardTag.textContent = "📱 本機暫存";
+    else if (status === "syncing") cardTag.textContent = "☁️ 同步中...";
+    else if (status === "ok") cardTag.textContent = "☁️ 已同步 GitHub";
+    else if (status === "err") cardTag.textContent = "⚠️ 同步失敗";
+  }
+  updateSyncStatusBox();
+}
+
+function updateSyncStatusBox() {
+  const box = $("syncStatusText");
+  if (!box) return;
+  if (!isGhConfigured()) {
+    box.innerHTML = "狀態：<strong>本機暫存模式</strong>（無痕關閉後紀錄會消失，填妥下方設定即可開啟 GitHub 同步）";
+    return;
+  }
+  const timeStr = syncState.lastSyncedAt
+    ? syncState.lastSyncedAt.toLocaleTimeString("zh-TW", { hour12: false })
+    : "尚未同步";
+  if (syncState.status === "ok") {
+    box.innerHTML = `狀態：<strong style="color:var(--ok)">已連線 GitHub</strong>（${ghConfig.owner}/${ghConfig.repo}）<br>最後同步：${timeStr}`;
+  } else if (syncState.status === "syncing") {
+    box.innerHTML = `狀態：<strong>同步中...</strong>（${ghConfig.owner}/${ghConfig.repo}）`;
+  } else if (syncState.status === "err") {
+    box.innerHTML = `狀態：<strong style="color:var(--danger)">同步失敗</strong><br>原因：${syncState.lastError}`;
+  } else {
+    box.innerHTML = `狀態：已填寫設定，等待同步（${ghConfig.owner}/${ghConfig.repo}）`;
+  }
+}
+
+// GitHub REST API read
+async function ghFetchRemote() {
+  const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}?t=${Date.now()}`;
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${ghConfig.token}`,
+      Accept: "application/vnd.github+json"
+    },
+    cache: "no-store"
+  });
+
+  if (res.status === 404) {
+    return {
+      sha: null,
+      data: { played: [], custom: [], players: ["Fennel", "Jason"], updatedAt: new Date().toISOString() }
+    };
+  }
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText);
+    throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+  }
+  const json = await res.json();
+  const decoded = JSON.parse(base64ToUtf8(json.content || ""));
+  return {
+    sha: json.sha,
+    data: {
+      played: Array.isArray(decoded.played) ? decoded.played : [],
+      custom: Array.isArray(decoded.custom) ? decoded.custom : [],
+      players: Array.isArray(decoded.players) && decoded.players.length === 2 ? decoded.players : ["Fennel", "Jason"],
+      updatedAt: decoded.updatedAt || null
+    }
+  };
+}
+
+// GitHub REST API write with SHA
+async function ghPutRemote(data, sha, commitMsg) {
+  const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}`;
+  const body = {
+    message: commitMsg,
+    content: utf8ToBase64(JSON.stringify(data, null, 2))
+  };
+  if (sha) body.sha = sha;
+
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${ghConfig.token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (res.status === 409 || res.status === 422) {
+    const conflictErr = new Error("CONFLICT");
+    conflictErr.isConflict = true;
+    throw conflictErr;
+  }
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText);
+    throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+  }
+  return await res.json();
+}
+
+function applyRemoteDataToLocal(data) {
+  state.played = data.played;
+  state.custom = data.custom;
+  state.players = data.players;
+  safeSet(STORAGE_KEYS.played, state.played);
+  safeSet(STORAGE_KEYS.custom, state.custom);
+  safeSet(STORAGE_KEYS.players, state.players);
+  // Refresh pools gently (filter out newly played items without disrupting currentCard)
+  Object.keys(state.pools).forEach((k) => {
+    state.pools[k] = state.pools[k].filter((q) => !isPlayed(q.text));
+  });
+}
+
+// Pull latest progress from GitHub (safe for polling & foreground resume)
+async function pullFromGitHub(silent = true) {
+  if (!isGhConfigured()) return false;
+  if (syncState.status === "syncing") return false;
+  setSyncStatus("syncing");
+  try {
+    const { data } = await ghFetchRemote();
+    const prevPlayedLen = state.played.length;
+    const prevCustomLen = state.custom.length;
+    applyRemoteDataToLocal(data);
+    setSyncStatus("ok");
+    renderAll();
+    if (!silent) {
+      showToast(`☁️ 已同步最新進度（已聊 ${state.played.length} 題）`);
+    } else if (state.played.length !== prevPlayedLen || state.custom.length !== prevCustomLen) {
+      showToast(`☁️ 已收到另一支手機的最新進度`);
+    }
+    return true;
+  } catch (err) {
+    setSyncStatus("err", err.message);
+    if (!silent) showToast(`同步失敗：${err.message}`);
+    return false;
+  }
+}
+
+// Serialized Merge-on-Write with automatic 409 Conflict retry (up to 3 times)
+function queueGitHubMutation(commitMsg, mutateFn) {
+  if (!isGhConfigured()) return;
+  syncState.writeChain = syncState.writeChain
+    .then(async () => {
+      setSyncStatus("syncing");
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const { sha, data } = await ghFetchRemote();
+          mutateFn(data);
+          data.updatedAt = new Date().toISOString();
+          await ghPutRemote(data, sha, commitMsg);
+          applyRemoteDataToLocal(data);
+          setSyncStatus("ok");
+          updateHeaderStats();
+          renderSubPanel();
+          return;
+        } catch (err) {
+          lastErr = err;
+          if (err.isConflict && attempt < 3) {
+            await new Promise((r) => setTimeout(r, 350 * attempt));
+            continue;
+          }
+          break;
+        }
+      }
+      setSyncStatus("err", lastErr ? lastErr.message : "未知錯誤");
+    })
+    .catch(() => {});
+}
+
+function saveLocalAll() {
+  safeSet(STORAGE_KEYS.played, state.played);
+  safeSet(STORAGE_KEYS.custom, state.custom);
+  safeSet(STORAGE_KEYS.players, state.players);
 }
 
 function isPlayed(text) {
@@ -927,12 +1263,14 @@ function isPlayed(text) {
 
 function markPlayed(item) {
   if (!isPlayed(item.text)) {
-    state.played.unshift({
-      deck: item.deck,
-      levelId: item.levelId,
-      text: item.text
+    const entry = { deck: item.deck, levelId: item.levelId, text: item.text };
+    state.played.unshift(entry);
+    saveLocalAll();
+    queueGitHubMutation("Update progress: draw card", (remote) => {
+      if (!remote.played.some((p) => p.text === entry.text)) {
+        remote.played.unshift(entry);
+      }
     });
-    savePlayed();
   }
 }
 
@@ -940,16 +1278,11 @@ function unmarkPlayed(text) {
   const idx = state.played.findIndex((p) => p.text === text);
   if (idx >= 0) {
     state.played.splice(idx, 1);
-    savePlayed();
+    saveLocalAll();
+    queueGitHubMutation("Update progress: return card to pool", (remote) => {
+      remote.played = remote.played.filter((p) => p.text !== text);
+    });
   }
-}
-
-function showToast(msg) {
-  const t = $("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
 }
 
 function getAllQuestionsFor(deck, levelId) {
@@ -994,7 +1327,6 @@ function ensurePool(deck = state.deck, level = state.level, forceReset = false) 
   if (forceReset || !state.pools[key]) {
     state.pools[key] = shuffle(getUnplayedQuestionsFor(deck, level));
   } else {
-    // Filter out anything newly marked played from another level/mix
     state.pools[key] = state.pools[key].filter((q) => !isPlayed(q.text));
   }
   return state.pools[key];
@@ -1019,7 +1351,8 @@ function updateHeaderStats() {
     0
   );
   const total = totalBase + state.custom.length;
-  $("deckSubtitle").textContent = `共 ${total} 題・已聊 ${state.played.length} 題（跨日不重複）`;
+  const modeLabel = isGhConfigured() ? "☁️ GitHub 同步" : "📱 本機模式";
+  $("deckSubtitle").textContent = `共 ${total} 題・已聊 ${state.played.length} 題（${modeLabel}）`;
   $("playedCount").textContent = state.played.length;
 }
 
@@ -1157,7 +1490,6 @@ function renderCardOrBrowse() {
     return;
   }
 
-  // Secondary button ("留到下次" - available whenever a card is open on any deck!)
   const secBtn = $("btnSecondary");
   if (state.currentCard) {
     secBtn.style.display = "block";
@@ -1197,7 +1529,12 @@ function drawNextCard() {
   if (pool.length === 0) {
     const allInScope = getAllQuestionsFor(state.deck, state.level);
     if (confirm("這一區的題目全部都聊完囉！要重置這一區的「已聊紀錄」重新洗牌嗎？")) {
-      allInScope.forEach((q) => unmarkPlayed(q.text));
+      const textsToReset = new Set(allInScope.map((q) => q.text));
+      state.played = state.played.filter((p) => !textsToReset.has(p.text));
+      saveLocalAll();
+      queueGitHubMutation("Reset deck section progress", (remote) => {
+        remote.played = remote.played.filter((p) => !textsToReset.has(p.text));
+      });
       pool = ensurePool(state.deck, state.level, true);
       showToast("已重置本區紀錄並重新洗牌！");
     } else {
@@ -1284,7 +1621,7 @@ $("btnReshuffle").onclick = () => {
   showToast("已重新洗牌（保留已聊紀錄）");
 };
 
-// Save for later (unmark played & return to bottom of pool)
+// Save for later
 $("btnSecondary").onclick = () => {
   if (state.currentCard) {
     const card = state.currentCard;
@@ -1327,7 +1664,6 @@ $("propSkip").onclick = () => {
   const p = getPropsState();
   if (p.skip || !state.currentCard) return;
   p.skip = true;
-  // Return skipped card to unplayed so it isn't lost forever
   unmarkPlayed(state.currentCard.text);
   const pool = ensurePool();
   pool.unshift({
@@ -1341,6 +1677,83 @@ $("propSkip").onclick = () => {
   drawNextCard();
 };
 
+// GitHub Sync Modal
+$("btnSyncModal").onclick = () => {
+  $("ghOwner").value = ghConfig.owner;
+  $("ghRepo").value = ghConfig.repo;
+  $("ghPath").value = ghConfig.path || "progress.json";
+  $("ghToken").value = ghConfig.token;
+  updateSyncStatusBox();
+  $("syncModal").classList.add("show");
+};
+$("btnSyncClose").onclick = () => $("syncModal").classList.remove("show");
+
+$("btnGhConnect").onclick = async () => {
+  ghConfig.owner = $("ghOwner").value.trim();
+  ghConfig.repo = $("ghRepo").value.trim();
+  ghConfig.path = ($("ghPath").value.trim() || "progress.json").replace(/^\/+/, "");
+  ghConfig.token = $("ghToken").value.trim();
+
+  if (!isGhConfigured()) {
+    showToast("請填寫 Owner、Repo 與 Token");
+    return;
+  }
+  safeSet(STORAGE_KEYS.gh, ghConfig);
+
+  // Merge any local played items that happened before connecting
+  const localPlayedSnapshot = state.played.slice();
+  const localCustomSnapshot = state.custom.slice();
+  const ok = await pullFromGitHub(false);
+  if (ok && (localPlayedSnapshot.length || localCustomSnapshot.length)) {
+    const needMerge = localPlayedSnapshot.some((p) => !isPlayed(p.text)) ||
+      localCustomSnapshot.some((c) => !state.custom.some((rc) => rc.text === c.text));
+    if (needMerge) {
+      queueGitHubMutation("Merge local progress to GitHub", (remote) => {
+        localPlayedSnapshot.forEach((p) => {
+          if (!remote.played.some((rp) => rp.text === p.text)) remote.played.unshift(p);
+        });
+        localCustomSnapshot.forEach((c) => {
+          if (!remote.custom.some((rc) => rc.text === c.text)) remote.custom.push(c);
+        });
+      });
+    }
+  }
+};
+
+$("btnGhPullNow").onclick = () => {
+  if (!isGhConfigured()) {
+    showToast("請先填寫設定並按連線");
+    return;
+  }
+  pullFromGitHub(false);
+};
+
+$("btnGhCopyLink").onclick = async () => {
+  const owner = $("ghOwner").value.trim() || ghConfig.owner;
+  const repo = $("ghRepo").value.trim() || ghConfig.repo;
+  const path = ($("ghPath").value.trim() || ghConfig.path || "progress.json").replace(/^\/+/, "");
+  const token = $("ghToken").value.trim() || ghConfig.token;
+  if (!owner || !repo || !token) {
+    showToast("請先填寫 Owner、Repo 與 Token");
+    return;
+  }
+  const baseUrl = window.location.origin + window.location.pathname;
+  const detected = detectGitHubFromLocation();
+  const params = new URLSearchParams();
+  if (owner !== detected.owner) params.set("owner", owner);
+  if (repo !== detected.repo) params.set("repo", repo);
+  if (path !== "progress.json") params.set("path", path);
+  params.set("token", token);
+  const shareUrl = `${baseUrl}#${params.toString()}`;
+
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    showToast("🔗 已複製專屬無痕連結！快貼進 LINE 記事本");
+  } catch {
+    prompt("複製以下專屬無痕連結：", shareUrl);
+  }
+};
+
 // Nicknames modal
 function openNameModal() {
   $("inputP1").value = state.players[0];
@@ -1352,7 +1765,10 @@ $("btnNameSave").onclick = () => {
   const p1 = $("inputP1").value.trim() || "Fennel";
   const p2 = $("inputP2").value.trim() || "Jason";
   state.players = [p1, p2];
-  localStorage.setItem(STORAGE_KEYS.players, JSON.stringify(state.players));
+  saveLocalAll();
+  queueGitHubMutation("Update player nicknames", (remote) => {
+    remote.players = [p1, p2];
+  });
   $("nameModal").classList.remove("show");
   renderSubPanel();
   showToast("已更新暱稱");
@@ -1398,7 +1814,10 @@ $("btnClearHistory").onclick = () => {
   if (!state.played.length) return;
   if (confirm("確定要清空所有「已聊過」紀錄，讓全部題目都能重新被抽到嗎？")) {
     state.played = [];
-    savePlayed();
+    saveLocalAll();
+    queueGitHubMutation("Clear all played history", (remote) => {
+      remote.played = [];
+    });
     state.pools = {};
     state.currentCard = null;
     $("cardInner").classList.remove("flipped");
@@ -1438,13 +1857,19 @@ $("btnAddSave").onclick = () => {
     showToast("請輸入題目內容");
     return;
   }
-  state.custom.push({ deck, levelId, text });
-  localStorage.setItem(STORAGE_KEYS.custom, JSON.stringify(state.custom));
+  const entry = { deck, levelId, text };
+  state.custom.push(entry);
+  saveLocalAll();
+  queueGitHubMutation("Add custom question", (remote) => {
+    if (!remote.custom.some((c) => c.text === text)) {
+      remote.custom.push(entry);
+    }
+  });
   delete state.pools[`${deck}_${levelId}`];
   delete state.pools[`${deck}_mix`];
   $("addModal").classList.remove("show");
   renderAll();
-  showToast("已加入題庫！");
+  showToast("已加入題庫並同步！");
 };
 
 // Help modal
@@ -1452,13 +1877,31 @@ $("btnHelpModal").onclick = () => $("helpModal").classList.add("show");
 $("btnHelpClose").onclick = () => $("helpModal").classList.remove("show");
 
 // Backdrop tap to close
-["historyModal", "addModal", "helpModal", "nameModal"].forEach((id) => {
+["syncModal", "historyModal", "addModal", "helpModal", "nameModal"].forEach((id) => {
   $(id).onclick = (e) => {
     if (e.target.id === id) $(id).classList.remove("show");
   };
 });
 
+// Background auto-sync (every 20s + on tab focus)
+setInterval(() => {
+  if (document.visibilityState === "visible" && isGhConfigured()) {
+    pullFromGitHub(true);
+  }
+}, 20000);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && isGhConfigured()) {
+    pullFromGitHub(true);
+  }
+});
+
 renderAll();
+if (isGhConfigured()) {
+  pullFromGitHub(true);
+} else {
+  setSyncStatus("idle");
+}
 </script>
 </body>
 </html>

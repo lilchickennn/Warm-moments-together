@@ -20,7 +20,7 @@
     --shadow: 0 10px 28px rgba(44, 36, 30, 0.09);
     --danger: #D1495B;
     --ok: #2E8B57;
-    --radius: 20px;
+    --radius: 22px;
   }
 
   body.theme-mtl {
@@ -167,11 +167,17 @@
     color: var(--text-muted);
     padding: 9px 4px;
     border-radius: 10px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
     line-height: 1.25;
     transition: all 0.2s ease;
+  }
+
+  .deck-tab small {
+    font-size: 10.5px;
+    font-weight: 500;
+    opacity: 0.85;
   }
 
   .deck-tab.active {
@@ -224,28 +230,6 @@
     padding: 10px 12px;
     margin-bottom: 12px;
     font-size: 12.5px;
-  }
-
-  .turn-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .player-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 700;
-  }
-
-  .player-badge {
-    background: var(--accent-soft);
-    color: var(--accent);
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 12px;
   }
 
   .mini-btn {
@@ -328,16 +312,15 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: 310px;
+    min-height: 350px;
     position: relative;
-    margin: 4px 0 12px;
+    margin: 4px 0 14px;
   }
 
   .card-scene {
     width: 100%;
-    height: 330px;
+    height: 365px;
     perspective: 1000px;
-    cursor: pointer;
   }
 
   .card-inner {
@@ -359,7 +342,7 @@
     -webkit-backface-visibility: hidden;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
-    padding: 22px 20px;
+    padding: 24px 22px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -373,14 +356,15 @@
     text-align: center;
     gap: 12px;
     border: 1px solid rgba(255,255,255,0.18);
+    cursor: pointer;
   }
 
   .card-back .emblem {
-    font-size: 42px;
+    font-size: 46px;
   }
 
   .card-back .back-title {
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 800;
     letter-spacing: 1px;
   }
@@ -429,31 +413,14 @@
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 12px 4px;
+    padding: 14px 4px;
   }
 
   .question-text {
-    font-size: 20.5px;
-    line-height: 1.55;
+    font-size: 21.5px;
+    line-height: 1.6;
     font-weight: 700;
     word-break: break-word;
-  }
-
-  .prop-banner {
-    margin-top: 12px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    border: 1px dashed var(--accent);
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.4;
-    display: none;
-  }
-
-  .prop-banner.show {
-    display: block;
   }
 
   .card-footer {
@@ -464,40 +431,6 @@
     color: var(--text-muted);
     border-top: 1px solid var(--border);
     padding-top: 10px;
-  }
-
-  /* Prop Cards (MTW2) */
-  .prop-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .prop-btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    border-radius: 12px;
-    padding: 9px 6px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .prop-btn small {
-    font-size: 10px;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-
-  .prop-btn:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
   }
 
   /* Primary Controls */
@@ -512,8 +445,8 @@
     background: var(--accent);
     color: var(--accent-text);
     border-radius: 14px;
-    padding: 14px 16px;
-    font-size: 15px;
+    padding: 15px 16px;
+    font-size: 15.5px;
     font-weight: 800;
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(0,0,0,0.12);
@@ -528,7 +461,7 @@
     background: var(--surface);
     color: var(--text);
     border-radius: 14px;
-    padding: 14px 14px;
+    padding: 15px 14px;
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
@@ -540,7 +473,7 @@
     display: none;
     flex-direction: column;
     gap: 8px;
-    max-height: 54dvh;
+    max-height: 60dvh;
     overflow-y: auto;
     padding-right: 2px;
   }
@@ -695,6 +628,11 @@
     gap: 10px;
   }
 
+  .history-item-body {
+    flex: 1;
+    cursor: pointer;
+  }
+
   .toast {
     position: fixed;
     left: 50%;
@@ -739,8 +677,8 @@
 
   <!-- Deck Switcher -->
   <nav class="deck-tabs">
-    <button class="deck-tab active" data-deck="mtw2">✨ 聊聊自己<br><small>道具卡互動</small></button>
-    <button class="deck-tab" data-deck="mtl">💗 聊聊我們<br><small>盲抽／挑題</small></button>
+    <button class="deck-tab active" data-deck="mtw2">✨ 聊聊自己<br><small>個人與人生</small></button>
+    <button class="deck-tab" data-deck="mtl">💗 聊聊我們<br><small>關係與未來</small></button>
     <button class="deck-tab" data-deck="afterdark">🚗 開車區<br><small>18+ 升溫</small></button>
   </nav>
 
@@ -754,7 +692,7 @@
   <main class="stage">
     <div class="card-scene" id="cardScene">
       <div class="card-inner" id="cardInner">
-        <div class="card-face card-back">
+        <div class="card-face card-back" id="cardBackFace">
           <div class="emblem" id="backEmblem">✨</div>
           <div class="back-title" id="backTitle">聊聊自己</div>
           <div class="back-sub" id="backSub">點擊卡片或下方按鈕抽出題目</div>
@@ -766,7 +704,6 @@
           </div>
           <div class="question-wrap">
             <div class="question-text" id="questionText">點擊下方抽牌開始今晚的對話</div>
-            <div class="prop-banner" id="propBanner"></div>
           </div>
           <div class="card-footer">
             <span id="cardDeckLabel">聊聊自己</span>
@@ -776,25 +713,9 @@
       </div>
     </div>
 
-    <!-- Free Browse List -->
+    <!-- Free Browse List (all decks) -->
     <div class="browse-list" id="browseList"></div>
   </main>
-
-  <!-- Prop Cards for MTW2 -->
-  <section class="prop-row" id="propRow">
-    <button class="prop-btn" id="propReverse">
-      <span>🔄 反轉卡</span>
-      <small id="propReverseState">可用 (1)</small>
-    </button>
-    <button class="prop-btn" id="propAssign">
-      <span>👉 指定卡</span>
-      <small id="propAssignState">可用 (1)</small>
-    </button>
-    <button class="prop-btn" id="propSkip">
-      <span>⏭️ 跳過卡</span>
-      <small id="propSkipState">可用 (1)</small>
-    </button>
-  </section>
 
   <!-- Main Action Buttons -->
   <footer class="action-row" id="actionRow">
@@ -851,30 +772,11 @@
   </div>
 </div>
 
-<!-- Nickname Modal -->
-<div class="modal-backdrop center" id="nameModal">
-  <div class="modal">
-    <h2>設定雙方暱稱</h2>
-    <div class="field">
-      <label>玩家 1 暱稱</label>
-      <input type="text" id="inputP1" maxlength="12" placeholder="Fennel" />
-    </div>
-    <div class="field">
-      <label>玩家 2 暱稱</label>
-      <input type="text" id="inputP2" maxlength="12" placeholder="Jason" />
-    </div>
-    <div class="modal-actions">
-      <button class="secondary-btn" style="flex:1" id="btnNameCancel">取消</button>
-      <button class="primary-btn" style="flex:1" id="btnNameSave">儲存</button>
-    </div>
-  </div>
-</div>
-
 <!-- Played History Modal -->
 <div class="modal-backdrop" id="historyModal">
   <div class="modal">
     <h2>📜 已聊過紀錄</h2>
-    <p>抽過的題目會自動記錄並同步到 GitHub（若已連線），跨日或無痕模式重開也不會重複。想重玩某題可點「放回牌堆」。</p>
+    <p>抽過的題目會自動記錄並同步到 GitHub（若已連線）。點選任一題目可重新顯示在卡片上，或點「放回牌堆」讓它之後能再被抽到。</p>
     <div id="historyList" class="history-list"></div>
     <div class="modal-actions">
       <button class="secondary-btn mini-btn danger" id="btnClearHistory">全部重置</button>
@@ -914,14 +816,9 @@
 <div class="modal-backdrop" id="helpModal">
   <div class="modal">
     <h2>📖 玩法與同步說明</h2>
-    <p><strong>☁️ GitHub 雲端同步（無痕模式）：</strong>點右上角 ☁️ 輸入 Fine-grained PAT 後，點「複製專屬無痕連結」存進 LINE 記事本。兩支手機同時開也沒問題，系統會在寫入前自動合併最新進度並處理衝突，且每 20 秒與切回畫面時自動拉取最新進度。</p>
-    <p><strong>🎲 混合隨機模式：</strong>把該系列所有星等／愛心／階段混在一起抽，卡片左上角會標示該題原本的等級。</p>
-    <p><strong>✨ 聊聊自己（道具卡）：</strong>每切換等級，Fennel 與 Jason 各重置一次道具卡。<br>
-      • <strong>🔄 反轉卡：</strong>把題目意思反過來答。<br>
-      • <strong>👉 指定卡：</strong>這題改由另一位回答。<br>
-      • <strong>⏭️ 跳過卡：</strong>直接換下一題（原題放回未聊）。
-    </p>
-    <p><strong>💗 聊聊我們 / 🚗 開車區：</strong>支援「🎲 盲抽」與「📋 自由挑題」，已聊過的題目會呈現半透明標記。</p>
+    <p><strong>☁️ GitHub 雲端同步：</strong>點右上角 ☁️ 設定 Fine-grained PAT 後，點「複製專屬無痕連結」存進 LINE 記事本。載入後會自動隱藏網址列中的 Token，且每 20 秒與切回畫面時自動拉取最新進度。</p>
+    <p><strong>🎲 盲抽 ／ 📋 自由挑題：</strong>三個分類皆支援「盲抽」與「自由挑題」自由切換，也能選「🎲 混合隨機」跨等級抽牌。</p>
+    <p><strong>🛡️ 防誤觸設計：</strong>卡片翻開後，點擊卡片本身不會換題（避免聊天時誤觸洗掉題目），需點下方「抽下一張牌」才換下一題；當下不想聊的題目可按「留到下次」放回未聊牌堆。</p>
     <div class="modal-actions">
       <button class="primary-btn" style="flex:1" id="btnHelpClose">我知道了</button>
     </div>
@@ -974,11 +871,9 @@ const DECK_META = {
 const STORAGE_KEYS = {
   played: "deepTalk_played_v4",
   custom: "deepTalk_custom_v4",
-  players: "deepTalk_players_v4",
   gh: "deepTalk_gh_v4"
 };
 
-// Safe localStorage wrapper for strict incognito environments
 function safeGet(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -992,8 +887,20 @@ function safeSet(key, val) {
     localStorage.setItem(key, JSON.stringify(val));
   } catch {}
 }
+function safeSessionGet(key, fallback) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function safeSessionSet(key, val) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(val));
+  } catch {}
+}
 
-// Auto-detect GitHub Pages owner/repo from URL
 function detectGitHubFromLocation() {
   const host = window.location.hostname || "";
   const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
@@ -1014,20 +921,6 @@ function parseHashParams() {
     path: params.get("path") || "",
     token: params.get("token") || ""
   };
-}
-
-function safeSessionGet(key, fallback) {
-  try {
-    const raw = sessionStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function safeSessionSet(key, val) {
-  try {
-    sessionStorage.setItem(key, JSON.stringify(val));
-  } catch {}
 }
 
 function initGhConfig() {
@@ -1052,7 +945,7 @@ function initGhConfig() {
 
 let ghConfig = initGhConfig();
 let syncState = {
-  status: "idle", // idle | ok | syncing | err
+  status: "idle",
   lastSyncedAt: null,
   lastError: "",
   writeChain: Promise.resolve()
@@ -1064,11 +957,8 @@ let state = {
   mode: "blind",
   ageVerified: false,
   pendingDeck: null,
-  players: safeGet(STORAGE_KEYS.players, ["Fennel", "Jason"]),
-  turn: 0,
   currentCard: null,
   pools: {},
-  propsUsed: {},
   played: safeGet(STORAGE_KEYS.played, []),
   custom: safeGet(STORAGE_KEYS.custom, [])
 };
@@ -1083,7 +973,6 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-// UTF-8 safe Base64 helpers
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -1138,7 +1027,6 @@ function updateSyncStatusBox() {
   }
 }
 
-// GitHub REST API read
 async function ghFetchRemote() {
   const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}?t=${Date.now()}`;
   const res = await fetch(url, {
@@ -1166,13 +1054,12 @@ async function ghFetchRemote() {
     data: {
       played: Array.isArray(decoded.played) ? decoded.played : [],
       custom: Array.isArray(decoded.custom) ? decoded.custom : [],
-      players: Array.isArray(decoded.players) && decoded.players.length === 2 ? decoded.players : ["Fennel", "Jason"],
+      players: Array.isArray(decoded.players) ? decoded.players : ["Fennel", "Jason"],
       updatedAt: decoded.updatedAt || null
     }
   };
 }
 
-// GitHub REST API write with SHA
 async function ghPutRemote(data, sha, commitMsg) {
   const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}`;
   const body = {
@@ -1206,17 +1093,13 @@ async function ghPutRemote(data, sha, commitMsg) {
 function applyRemoteDataToLocal(data) {
   state.played = data.played;
   state.custom = data.custom;
-  state.players = data.players;
   safeSet(STORAGE_KEYS.played, state.played);
   safeSet(STORAGE_KEYS.custom, state.custom);
-  safeSet(STORAGE_KEYS.players, state.players);
-  // Refresh pools gently (filter out newly played items without disrupting currentCard)
   Object.keys(state.pools).forEach((k) => {
     state.pools[k] = state.pools[k].filter((q) => !isPlayed(q.text));
   });
 }
 
-// Pull latest progress from GitHub (safe for polling & foreground resume)
 async function pullFromGitHub(silent = true) {
   if (!isGhConfigured()) return false;
   if (syncState.status === "syncing") return false;
@@ -1241,7 +1124,6 @@ async function pullFromGitHub(silent = true) {
   }
 }
 
-// Serialized Merge-on-Write with automatic 409 Conflict retry (up to 3 times)
 function queueGitHubMutation(commitMsg, mutateFn) {
   if (!isGhConfigured()) return;
   syncState.writeChain = syncState.writeChain
@@ -1276,7 +1158,6 @@ function queueGitHubMutation(commitMsg, mutateFn) {
 function saveLocalAll() {
   safeSet(STORAGE_KEYS.played, state.played);
   safeSet(STORAGE_KEYS.custom, state.custom);
-  safeSet(STORAGE_KEYS.players, state.players);
 }
 
 function isPlayed(text) {
@@ -1359,14 +1240,6 @@ function getLevelShort(deck, levelId) {
   return found ? found.short : levelId;
 }
 
-function getPropsState() {
-  const key = `${state.level}_${state.turn}`;
-  if (!state.propsUsed[key]) {
-    state.propsUsed[key] = { reverse: false, assign: false, skip: false };
-  }
-  return state.propsUsed[key];
-}
-
 function updateHeaderStats() {
   const totalBase = Object.values(BASE_DATA).reduce(
     (acc, d) => acc + Object.values(d).reduce((a, arr) => a + arr.length, 0),
@@ -1402,39 +1275,7 @@ function renderSubPanel() {
   const total = getAllQuestionsFor(state.deck, state.level).length;
   const playedHere = total - pool.length;
 
-  if (state.deck === "mtw2") {
-    panel.innerHTML = `
-      <div class="turn-bar">
-        <div class="player-chip">
-          <span>輪到</span>
-          <span class="player-badge">${state.players[state.turn]}</span>
-          <span style="color:var(--text-muted);font-weight:500;">未聊 ${pool.length}/${total}</span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="mini-btn" id="btnSwitchTurn">換人</button>
-          <button class="mini-btn" id="btnEditNames">暱稱</button>
-        </div>
-      </div>
-    `;
-    $("btnSwitchTurn").onclick = () => {
-      state.turn = state.turn === 0 ? 1 : 0;
-      renderSubPanel();
-      renderProps();
-    };
-    $("btnEditNames").onclick = openNameModal;
-  } else if (state.deck === "mtl") {
-    panel.innerHTML = `
-      <div class="mode-switch">
-        <span style="color:var(--text-muted);font-weight:700;">本區未聊 ${pool.length} / ${total} 題</span>
-        <div class="seg-ctrl">
-          <button class="seg-btn ${state.mode === 'blind' ? 'active' : ''}" id="btnModeBlind">🎲 盲抽</button>
-          <button class="seg-btn ${state.mode === 'browse' ? 'active' : ''}" id="btnModeBrowse">📋 自由挑題</button>
-        </div>
-      </div>
-    `;
-    $("btnModeBlind").onclick = () => { state.mode = "blind"; renderAll(); };
-    $("btnModeBrowse").onclick = () => { state.mode = "browse"; renderAll(); };
-  } else {
+  if (state.deck === "afterdark") {
     const pct = total ? Math.min(100, Math.round((playedHere / Math.min(total, 12)) * 100)) : 0;
     panel.innerHTML = `
       <div class="heat-wrap">
@@ -1448,28 +1289,19 @@ function renderSubPanel() {
         <div class="heat-bar"><div class="heat-fill" style="width:${pct}%"></div></div>
       </div>
     `;
-    $("btnModeBlind").onclick = () => { state.mode = "blind"; renderAll(); };
-    $("btnModeBrowse").onclick = () => { state.mode = "browse"; renderAll(); };
+  } else {
+    panel.innerHTML = `
+      <div class="mode-switch">
+        <span style="color:var(--text-muted);font-weight:700;">本區未聊 ${pool.length} / ${total} 題</span>
+        <div class="seg-ctrl">
+          <button class="seg-btn ${state.mode === 'blind' ? 'active' : ''}" id="btnModeBlind">🎲 盲抽</button>
+          <button class="seg-btn ${state.mode === 'browse' ? 'active' : ''}" id="btnModeBrowse">📋 自由挑題</button>
+        </div>
+      </div>
+    `;
   }
-}
-
-function renderProps() {
-  const row = $("propRow");
-  if (state.deck !== "mtw2") {
-    row.style.display = "none";
-    return;
-  }
-  row.style.display = "grid";
-  const p = getPropsState();
-  const hasCard = !!state.currentCard;
-
-  $("propReverse").disabled = p.reverse || !hasCard;
-  $("propAssign").disabled = p.assign || !hasCard;
-  $("propSkip").disabled = p.skip || !hasCard;
-
-  $("propReverseState").textContent = p.reverse ? "本級已用" : "可用 (1)";
-  $("propAssignState").textContent = p.assign ? "本級已用" : "可用 (1)";
-  $("propSkipState").textContent = p.skip ? "本級已用" : "可用 (1)";
+  $("btnModeBlind").onclick = () => { state.mode = "blind"; renderAll(); };
+  $("btnModeBrowse").onclick = () => { state.mode = "browse"; renderAll(); };
 }
 
 function renderCardOrBrowse() {
@@ -1480,7 +1312,7 @@ function renderCardOrBrowse() {
     ? "混合隨機模式：從所有等級中隨機抽題"
     : `目前分類：${getLevelShort(state.deck, state.level)}`;
 
-  const isBrowse = state.deck !== "mtw2" && state.mode === "browse";
+  const isBrowse = state.mode === "browse";
   $("cardScene").style.display = isBrowse ? "none" : "block";
   $("browseList").classList.toggle("show", isBrowse);
   $("actionRow").style.display = isBrowse ? "none" : "flex";
@@ -1502,7 +1334,7 @@ function renderCardOrBrowse() {
       `;
       div.onclick = () => {
         state.mode = "blind";
-        state.currentCard = { ...item, reversed: false, assignedTo: null };
+        state.currentCard = { ...item };
         markPlayed(item);
         renderAll();
         setTimeout(() => $("cardInner").classList.add("flipped"), 30);
@@ -1528,21 +1360,6 @@ function renderCardOrBrowse() {
     $("questionText").textContent = state.currentCard.text;
     $("cardDeckLabel").textContent = meta.name;
     $("remainingLabel").textContent = `本區未聊 ${pool.length} 張`;
-
-    const banner = $("propBanner");
-    const msgs = [];
-    if (state.currentCard.reversed) {
-      msgs.push("🔄 反轉生效：請把這題意思反過來回答（例如最喜歡→最不喜歡、想留下→想刪除）");
-    }
-    if (state.currentCard.assignedTo) {
-      msgs.push(`👉 指定生效：這題改由「${state.currentCard.assignedTo}」來回答！`);
-    }
-    if (msgs.length) {
-      banner.innerHTML = msgs.join("<br>");
-      banner.classList.add("show");
-    } else {
-      banner.classList.remove("show");
-    }
   }
 }
 
@@ -1569,13 +1386,12 @@ function drawNextCard() {
 
   const doSwap = () => {
     const next = pool.pop();
-    state.currentCard = { ...next, reversed: false, assignedTo: null };
+    state.currentCard = { ...next };
     markPlayed(next);
 
     updateHeaderStats();
     renderSubPanel();
     renderCardOrBrowse();
-    renderProps();
     requestAnimationFrame(() => cardInner.classList.add("flipped"));
   };
 
@@ -1596,7 +1412,6 @@ function renderAll() {
   renderLevels();
   renderSubPanel();
   renderCardOrBrowse();
-  renderProps();
 }
 
 // Switch deck
@@ -1630,8 +1445,8 @@ $("btnAgeConfirm").onclick = () => {
   if (state.pendingDeck) switchDeck(state.pendingDeck);
 };
 
-// Card click & Draw button
-$("cardScene").onclick = () => drawNextCard();
+// Anti-accidental tap: only tapping card BACK draws a card; once flipped, use Draw button
+$("cardBackFace").onclick = () => drawNextCard();
 $("btnDraw").onclick = drawNextCard;
 
 // Reshuffle unplayed pool
@@ -1660,45 +1475,6 @@ $("btnSecondary").onclick = () => {
   }
 };
 
-// Prop buttons (MTW2)
-$("propReverse").onclick = () => {
-  const p = getPropsState();
-  if (p.reverse || !state.currentCard) return;
-  p.reverse = true;
-  state.currentCard.reversed = true;
-  renderCardOrBrowse();
-  renderProps();
-  showToast("🔄 已發動反轉卡！把題意反過來答");
-};
-
-$("propAssign").onclick = () => {
-  const p = getPropsState();
-  if (p.assign || !state.currentCard) return;
-  p.assign = true;
-  const other = state.players[state.turn === 0 ? 1 : 0];
-  state.currentCard.assignedTo = other;
-  renderCardOrBrowse();
-  renderProps();
-  showToast(`👉 已指定「${other}」回答這題！`);
-};
-
-$("propSkip").onclick = () => {
-  const p = getPropsState();
-  if (p.skip || !state.currentCard) return;
-  p.skip = true;
-  unmarkPlayed(state.currentCard.text);
-  const pool = ensurePool();
-  pool.unshift({
-    deck: state.currentCard.deck,
-    levelId: state.currentCard.levelId,
-    text: state.currentCard.text,
-    isCustom: state.currentCard.isCustom
-  });
-  renderProps();
-  showToast("⏭️ 使用跳過卡，換下一題");
-  drawNextCard();
-};
-
 // GitHub Sync Modal
 $("btnSyncModal").onclick = () => {
   $("ghOwner").value = ghConfig.owner;
@@ -1723,7 +1499,6 @@ $("btnGhConnect").onclick = async () => {
   safeSet(STORAGE_KEYS.gh, ghConfig);
   safeSessionSet(STORAGE_KEYS.gh, ghConfig);
 
-  // Merge any local played items that happened before connecting
   const localPlayedSnapshot = state.played.slice();
   const localCustomSnapshot = state.custom.slice();
   const ok = await pullFromGitHub(false);
@@ -1777,26 +1552,6 @@ $("btnGhCopyLink").onclick = async () => {
   }
 };
 
-// Nicknames modal
-function openNameModal() {
-  $("inputP1").value = state.players[0];
-  $("inputP2").value = state.players[1];
-  $("nameModal").classList.add("show");
-}
-$("btnNameCancel").onclick = () => $("nameModal").classList.remove("show");
-$("btnNameSave").onclick = () => {
-  const p1 = $("inputP1").value.trim() || "Fennel";
-  const p2 = $("inputP2").value.trim() || "Jason";
-  state.players = [p1, p2];
-  saveLocalAll();
-  queueGitHubMutation("Update player nicknames", (remote) => {
-    remote.players = [p1, p2];
-  });
-  $("nameModal").classList.remove("show");
-  renderSubPanel();
-  showToast("已更新暱稱");
-};
-
 // Played History Modal
 function renderHistoryModal() {
   const list = $("historyList");
@@ -1808,7 +1563,7 @@ function renderHistoryModal() {
       const div = document.createElement("div");
       div.className = "history-item";
       div.innerHTML = `
-        <div>
+        <div class="history-item-body">
           <div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:4px;">
             ${DECK_META[item.deck].name}・${getLevelShort(item.deck, item.levelId)}
           </div>
@@ -1816,7 +1571,18 @@ function renderHistoryModal() {
         </div>
         <button class="mini-btn" style="flex-shrink:0;">放回牌堆</button>
       `;
-      div.querySelector("button").onclick = () => {
+      div.querySelector(".history-item-body").onclick = () => {
+        $("historyModal").classList.remove("show");
+        if (item.deck === "afterdark") state.ageVerified = true;
+        state.deck = item.deck;
+        state.level = "mix";
+        state.mode = "blind";
+        state.currentCard = { ...item };
+        renderAll();
+        setTimeout(() => $("cardInner").classList.add("flipped"), 30);
+      };
+      div.querySelector("button").onclick = (e) => {
+        e.stopPropagation();
         unmarkPlayed(item.text);
         state.pools = {};
         renderAll();
@@ -1900,7 +1666,7 @@ $("btnHelpModal").onclick = () => $("helpModal").classList.add("show");
 $("btnHelpClose").onclick = () => $("helpModal").classList.remove("show");
 
 // Backdrop tap to close
-["syncModal", "historyModal", "addModal", "helpModal", "nameModal"].forEach((id) => {
+["syncModal", "historyModal", "addModal", "helpModal"].forEach((id) => {
   $(id).onclick = (e) => {
     if (e.target.id === id) $(id).classList.remove("show");
   };

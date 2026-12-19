@@ -1,9 +1,15 @@
 {
-  "played": [],
+  "played": [
+    {
+      "deck": "mtw2",
+      "levelId": "1",
+      "text": "最近有沒有一個小習慣，讓你覺得生活變舒服很多？"
+    }
+  ],
   "custom": [],
   "players": [
     "Fennel",
     "Jason"
   ],
-  "updatedAt": "2026-12-19T14:51:35.787Z"
+  "updatedAt": "2026-12-19T23:53:11.386Z"
 }

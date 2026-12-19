@@ -535,7 +535,7 @@
   .modal {
     width: 100%;
     max-width: 440px;
-    max-height: 84dvh;
+    max-height: 86dvh;
     overflow-y: auto;
     background: var(--surface);
     color: var(--text);
@@ -581,7 +581,7 @@
   }
 
   .field textarea {
-    min-height: 80px;
+    min-height: 76px;
     resize: vertical;
   }
 
@@ -598,6 +598,50 @@
     font-size: 12.5px;
     line-height: 1.5;
     margin-bottom: 12px;
+  }
+
+  .unlock-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .unlock-box .field {
+    margin-bottom: 8px;
+  }
+
+  details.crypto-panel {
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-top: 12px;
+  }
+
+  details.crypto-panel summary {
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--accent);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  details.crypto-panel summary::-webkit-details-marker { display: none; }
+
+  .crypto-inner {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mono-out {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px !important;
+    word-break: break-all;
   }
 
   .modal-actions {
@@ -740,33 +784,76 @@
 <!-- GitHub Cloud Sync Modal -->
 <div class="modal-backdrop" id="syncModal">
   <div class="modal">
-    <h2>☁️ GitHub 雲端同步（無痕模式專用）</h2>
-    <div class="status-box" id="syncStatusText">狀態：尚未設定 GitHub Token（目前為本機暫存模式）</div>
-    <p>透過 Fine-grained PAT 直接讀寫你的 GitHub Repo 內的 <code>progress.json</code>。設定完成後按「複製專屬無痕連結」貼進 LINE 記事本，之後兩支手機用無痕模式點開就會自動同步。</p>
-    <div class="field-row">
+    <h2>☁️ GitHub 雲端同步</h2>
+    <div class="status-box" id="syncStatusText">狀態：尚未設定（本機暫存模式）</div>
+
+    <!-- Quick Unlock Box (shown when ENCRYPTED_TOKEN is embedded in index.html) -->
+    <div class="unlock-box" id="unlockBox" style="display:none;">
       <div class="field">
-        <label>GitHub 帳號 (Owner)</label>
-        <input type="text" id="ghOwner" placeholder="例如：yourname" />
+        <label>🔑 輸入短密碼解鎖雲端同步</label>
+        <input type="password" id="unlockPassInput" placeholder="輸入短密碼（例如 4 位數）" inputmode="text" />
       </div>
-      <div class="field">
-        <label>Repo 名稱</label>
-        <input type="text" id="ghRepo" placeholder="例如：deep-talk" />
+      <div class="modal-actions" style="margin-top:8px;">
+        <button class="primary-btn" style="flex:1;padding:11px;" id="btnUnlockNow">解鎖並同步</button>
+        <button class="secondary-btn" style="padding:11px;" id="btnCopyShortLink">🔗 複製短連結</button>
       </div>
     </div>
-    <div class="field">
-      <label>存檔路徑 (File Path)</label>
-      <input type="text" id="ghPath" placeholder="progress.json" />
-    </div>
-    <div class="field">
-      <label>Fine-grained PAT (僅需該 Repo Contents 讀寫權限)</label>
-      <input type="password" id="ghToken" placeholder="github_pat_..." />
-    </div>
+
+    <!-- Local AES Encryption Generator -->
+    <details class="crypto-panel" id="cryptoPanel">
+      <summary>🔐 產生加密密文（寫入 index.html 用）<span>▾</span></summary>
+      <div class="crypto-inner">
+        <p style="margin-bottom:8px;">在本地端用 <strong>AES-256-GCM</strong> 加密你的 PAT，不會傳送給任何伺服器。將產生的密文貼到 <code>index.html</code> 的 <code>ENCRYPTED_TOKEN</code> 後，即可用超短連結 <code>#k=你的短密碼</code> 開啟。</p>
+        <div class="field">
+          <label>1. 貼上 Fine-grained PAT</label>
+          <input type="password" id="genPat" placeholder="github_pat_..." />
+        </div>
+        <div class="field">
+          <label>2. 設定短密碼</label>
+          <input type="text" id="genPass" placeholder="輸入自訂短密碼" />
+        </div>
+        <div class="modal-actions" style="margin-top:6px;margin-bottom:10px;">
+          <button class="primary-btn" style="flex:1;padding:11px;" id="btnGenCipher">產生加密密文</button>
+          <button class="secondary-btn" style="padding:11px;" id="btnCopyGenShortLink">🔗 複製 #k 短連結</button>
+        </div>
+        <div class="field" id="genResultWrap" style="display:none;margin-bottom:0;">
+          <label>3. 複製下方密文，貼入 index.html 的 ENCRYPTED_TOKEN</label>
+          <textarea id="genOutput" class="mono-out" readonly></textarea>
+          <button class="mini-btn" style="margin-top:6px;width:100%;padding:8px;" id="btnCopyCipher">📋 複製密文</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- Manual / Fallback Settings -->
+    <details class="crypto-panel" id="manualPanel">
+      <summary>⚙️ 進階／手動設定（Repo 與手動 Token）<span>▾</span></summary>
+      <div class="crypto-inner">
+        <div class="field-row">
+          <div class="field">
+            <label>GitHub 帳號 (Owner)</label>
+            <input type="text" id="ghOwner" placeholder="自動偵測" />
+          </div>
+          <div class="field">
+            <label>Repo 名稱</label>
+            <input type="text" id="ghRepo" placeholder="自動偵測" />
+          </div>
+        </div>
+        <div class="field">
+          <label>存檔路徑 (File Path)</label>
+          <input type="text" id="ghPath" placeholder="progress.json" />
+        </div>
+        <div class="field">
+          <label>手動輸入 PAT（若未嵌入加密密文）</label>
+          <input type="password" id="ghToken" placeholder="github_pat_..." />
+        </div>
+        <div class="modal-actions" style="margin-top:6px;">
+          <button class="primary-btn" style="flex:1;padding:11px;" id="btnGhConnect">連線並同步</button>
+        </div>
+      </div>
+    </details>
+
     <div class="modal-actions">
-      <button class="primary-btn" style="flex:1" id="btnGhConnect">連線並同步</button>
-      <button class="secondary-btn" id="btnGhPullNow">立即拉取</button>
-    </div>
-    <div class="modal-actions">
-      <button class="secondary-btn" style="flex:1" id="btnGhCopyLink">🔗 複製專屬無痕連結</button>
+      <button class="secondary-btn" style="flex:1" id="btnGhPullNow">🔄 立即拉取最新進度</button>
       <button class="secondary-btn" id="btnSyncClose">關閉</button>
     </div>
   </div>
@@ -816,9 +903,9 @@
 <div class="modal-backdrop" id="helpModal">
   <div class="modal">
     <h2>📖 玩法與同步說明</h2>
-    <p><strong>☁️ GitHub 雲端同步：</strong>點右上角 ☁️ 設定 Fine-grained PAT 後，點「複製專屬無痕連結」存進 LINE 記事本。載入後會自動隱藏網址列中的 Token，且每 20 秒與切回畫面時自動拉取最新進度。</p>
+    <p><strong>☁️ 短密碼加密同步：</strong>將加密後的密文貼進 <code>index.html</code> 後，就能用簡短網址 <code>#k=你的短密碼</code> 直接開啟並自動同步。載入後會自動隱藏網址列參數，不留痕跡。</p>
     <p><strong>🎲 盲抽 ／ 📋 自由挑題：</strong>三個分類皆支援「盲抽」與「自由挑題」自由切換，也能選「🎲 混合隨機」跨等級抽牌。</p>
-    <p><strong>🛡️ 防誤觸設計：</strong>卡片翻開後，點擊卡片本身不會換題（避免聊天時誤觸洗掉題目），需點下方「抽下一張牌」才換下一題；當下不想聊的題目可按「留到下次」放回未聊牌堆。</p>
+    <p><strong>🛡️ 防誤觸設計：</strong>卡片翻開後，點擊卡片本身不會換題，需點下方「抽下一張牌」才換下一題；當下不想聊的題目可按「留到下次」放回未聊牌堆。</p>
     <div class="modal-actions">
       <button class="primary-btn" style="flex:1" id="btnHelpClose">我知道了</button>
     </div>
@@ -828,6 +915,12 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// ============================================================
+// 🔐 步驟：點網頁右上角 ☁️ →「產生加密密文」，把產出的密文貼進下方雙引號內
+//    貼上並推回 GitHub 後，就能用「https://你的網址/#k=你的短密碼」一鍵無痕同步！
+// ============================================================
+const ENCRYPTED_TOKEN = "v1:1ktG0Pj0ltwGSYzbvkqPlg==:ds2fq3SitmxZyvAU:st9rlFNNfD8/OPihVzEwm9eAYpwT7gPs4f1ijkw8JIlAGnOfVkrOf2Eg3f7DRE9nxFRt8lA1XDYTCxESb4VKgTyPO5RagIZtnIb45fhRqIzFcMLXKU7O4mwYUZQrkxuOOmocCGqWRoZYgldkRA==";
+
 const BASE_DATA = {"mtw2": {"1": ["如果明天突然多出一天完全不用工作、也不用回訊息的假期，你會怎麼安排？", "最近有沒有一個小習慣，讓你覺得生活變舒服很多？", "如果可以瞬間學會一項完全沒基礎的才藝，你會選什麼？", "在餐廳點餐時，你是「固定點最愛的那一道」還是「每次都要踩點新菜」？", "有沒有一首歌或一種氣味，只要一出現就會瞬間把你拉回某段記憶？", "如果把你平常放鬆的樣子拍成一部短片，片名會叫什麼？", "你手機裡最近一張讓你笑出來、或覺得很療癒的照片是什麼？", "如果要跟十年前的自己吃一頓飯，你會帶他去吃什麼？", "你覺得自己比較像「早起鳥」還是「夜貓子」？哪個時段靈感最好？", "如果可以幫自己的人生加一個「快捷鍵」功能（例如一鍵入睡、一鍵整理房間），你最想要哪個？", "小時候最喜歡看的卡通或節目是什麼？現在還記得哪個片段？", "有沒有一個你很喜歡、但別人可能會覺得有點怪的「罪惡快感」小嗜好？", "如果突然獲得 24 小時免費環球飛行票，你第一站會飛去哪裡吃什麼？", "在打電話給不熟的人之前，你會先在心裡預演要說的話嗎？", "你人生中第一筆自己賺到的錢，是怎麼賺的？拿去買了什麼？", "如果我們要一起開一家店，你覺得我們會賣什麼？誰負責哪一塊？", "你上一次一個人唱歌給自己聽是什麼時候？唱了什麼？", "如果明天醒來可以多一個超能力，但只能用在日常生活小事上，你會選什麼？", "如果你中了 500 萬台幣（不算財富自由，但很夠用），你會怎麼分配這筆錢？", "買東西時，你是「研究評測比價一週的理性派」，還是「看順眼直接結帳的直覺派」？", "如果世界上突然有一項科技或 App 消失，哪一個消失會讓你生活最崩潰？哪一個消失你反而覺得超爽？", "你覺得自己最容易在什麼小事上「莫名其妙很堅持」？", "如果可以選一個虛構世界（動漫、電影、遊戲都可以）去度假一週，你會選哪裡？", "你最討厭但又不得不做的家事是哪一件？如果花錢外包，你最想外包什麼？", "遇到排隊名店要等一小時，你會乖乖排、換一家，還是看當下跟誰一起？", "如果能查看自己人生的任何一項「數據統計」（例如這輩子喝了幾杯咖啡、笑過幾次），你最想查哪一項？"], "2": ["你覺得大多數人對你最大的誤解是什麼？", "有沒有一句別人的讚美，讓你到現在都還記得很清楚？", "過去這一年裡，你對哪一件事的看法有了明顯的改變？", "什麼時候的你，會覺得自己「最像真正的自己」？", "壓力很大、很煩躁的時候，你通常會用什麼方式讓自己好過一點？", "你小時候對「長大」的想像，跟現在真實的樣子差最多的是哪裡？", "有沒有一次失敗或出糗，當時很崩潰，但事後反而很慶幸發生過？", "如果完全拋開經濟與現實限制，你最想嘗試哪一種生活方式？", "你最近一次真心為自己的決定感到驕傲，是因為什麼事？", "在人際相處裡，有什麼是你很需要、卻不太好意思主動開口要的？", "你比較常把哪一種情緒藏起來，不讓身邊的人看出來？", "有沒有一個你曾經很迷戀、後來卻慢慢放下的興趣或夢想？", "你覺得自己身上哪一個優點，其實同時也會帶給你困擾？", "有沒有哪一位老師、朋友或家人，無意間大大影響了你現在的價值觀？", "你希望別人用哪三個詞來形容你這個人？", "最近有沒有一件事一直放在心上，還沒完全放下？", "你覺得自己最近這兩三年，最大的成長是在哪一方面？", "如果要花三分鐘介紹「認識我之前的那段人生」，你一定會提到哪一章？", "做重大決定時，你通常「理性分析」跟「感性直覺」各佔幾成？有沒有哪次違背理性反而選對了？", "你覺得「好朋友」跟「普通熟人」之間，最關鍵的分界線是什麼？", "當身邊的人抱怨一件事、但你很明顯看出問題出在他自己身上時，你通常會直接講還是先順著他？", "你覺得自己比較擅長「忍耐不喜歡的事」，還是「果斷斬斷不適合的關係或環境」？", "有沒有哪一本書、電影或 Podcast，曾經直接改變了你看待世界的方式？", "在工作或專業上，你現在追求的是「成就感」、「高報酬」、還是「下班準時能過自己生活」？", "你覺得一個人最迷人的特質是什麼？（外貌以外的）", "最近這段時間，有沒有哪一件讓你覺得「原來我還蠻厲害的」的小瞬間？"], "3": ["你覺得自己還在試圖向誰（或向自己）證明什麼嗎？", "有沒有什麼事，是你無論如何都不會妥協的底線？", "在什麼情況下，你會突然覺得自己「不夠好」？", "你最害怕失去的是什麼？為什麼它對你這麼重要？", "有沒有一個你曾經堅信不疑、後來卻自己推翻的觀念？", "什麼樣的時刻，會讓你感覺自己明明在人群中卻很孤單？", "有什麼是你很希望被理解，卻覺得很少真正被看見的地方？", "你覺得自己對哪個部分特別嚴格，其實可以稍微放過自己一點？", "回顧成長過程，原生家庭教會你最深的一堂課是什麼？有沒有你想改掉的習慣？", "你做過最勇敢的一次決定是什麼？當時心裡其實在怕什麼？", "有沒有哪一件事，你到現在還在慢慢學習接受它？", "當你遇到很大的挫折或失望時，通常需要什麼才能重新站起來？", "你覺得現在的自己，最需要被提醒的一句話是什麼？", "你心裡有沒有一個一直想做、但還沒鼓起勇氣開始的願望？", "有沒有一個人，是你一直想對他說「謝謝」或「對不起」卻沒說出口的？", "你覺得自己最不想讓別人看到的脆弱面是什麼樣子？", "如果能給 18 歲的自己寫一封只有三句話的信，你會寫什麼？", "有沒有哪一個道理，是你真的吃過虧之後才徹底明白的？", "面對「已經投入很多時間精力、但其實回報不如預期」的事，你容易放手，還是會被沉沒成本綁住？", "你覺得「善良」需要帶點鋒芒嗎？你通常怎麼防止自己被過度消耗？", "有沒有某個時期的自己，是你現在回頭看會很想抱抱他的？", "如果社會評價完全不重要，你現在的生活會有哪一個部分馬上做出改變？", "你覺得自己心裡最容易產生焦慮的來源是什麼？（時間、金錢、人際、健康還是未知？）", "當你意識到自己犯錯或傷害到在意的人時，你內心第一個反應通常是防衛、自責，還是想馬上補救？", "你覺得「成熟」代表什麼？是情緒穩定、能扛責任，還是不再強求每個人都喜歡自己？", "如果必須在「永遠不被背叛，但也不會愛得太深」跟「可能會受傷，但能深刻愛一場」之間選，你怎麼選？"], "4": ["對你來說，怎樣才算是「好好過完這一生」？", "如果可以活到 90 歲，並在最後 60 年保留 30 歲的「身體」或「心智」，你會選哪一個？", "你覺得「自由」跟「安全感」之間，你現在更傾向哪一邊？", "和十年前相比，「成功」這個詞現在對你意味著什麼？", "如果生命只剩下最後一年，你最想刪掉現在生活中的哪三件事？", "你相信「一切都是最好的安排」，還是「人生是靠選擇拼出來的」？", "想到變老這件事，你最期待的部分跟最擔心的部分分別是什麼？", "你希望自己離開這個世界時，身邊的人最常想起你的哪一個畫面？", "你覺得人一定要有遠大的夢想嗎？還是把平凡的日子過好就夠了？", "如果可以提前知道人生所有的結局，你會選擇看劇透，還是保持未知？", "什麼樣的瞬間，會讓你打從心底覺得「活著真好」？", "你現在這個人生階段，最想找到答案的一個問題是什麼？", "你覺得「被愛」跟「有能力去愛」，哪一個對你來說更難？", "如果世界明天歸零重啟，只能保留人類的一種情感或記憶，你會留什麼？", "如果科技能讓你把意識上傳到數位世界獲得永生，但會失去肉體感官，你會選擇上傳嗎？", "你覺得「快樂」是一種需要主動追求的目標，還是把生活過好後的副產品？", "如果能用「少活 5 年」換取「這輩子永遠不必為錢煩惱」，這筆交易你會簽嗎？", "你認為人與人之間的緣分，比較像「命中注定的頻率」，還是「剛好在對的時間點一起努力」？", "如果有一天 AI 能完美模仿人類的情感與陪伴，你覺得人類之間不可取代的價值是什麼？", "你比較害怕「老了之後後悔沒做過什麼」，還是「做了之後承擔不起失敗的代價」？", "如果能消除人生中一段最痛苦的記憶，但代價是同時失去那段經歷帶給你的成長，你會刪掉嗎？", "在「被全世界記住但孤獨一生」與「平凡不被記住但身邊有深愛的人」之間，你的直覺答案是什麼？"]}, "mtl": {"1": ["你對我的第一印象是什麼？跟我現在的樣子反差大嗎？", "你是從哪一個瞬間開始，確定自己真的喜歡上我的？", "我做過哪一件很小的事，其實讓你偷偷心動了很久？", "剛認識或剛交往的時候，你曾跟朋友怎麼形容我？", "我身上有沒有哪一個小習慣，是你一開始沒注意、後來卻覺得超可愛的？", "在我們一起去過的地方裡，哪一個回憶讓你現在想起來還會微笑？", "你最喜歡我們手機裡的哪一張合照？為什麼是那一張？", "如果把我們的故事拍成一部電影，你會幫它取什麼片名？", "你最喜歡聽我對你說哪一句話？希望我多說幾次？", "你覺得我穿什麼風格、或在哪種狀態下最吸引你？", "我們之間有沒有哪一個「專屬內梗」，只有我們兩個懂？", "如果可以穿越回我們在一起後的某一天重溫一次，你會選哪一天？", "我送過你、或幫你做過的事情裡，哪一件讓你最難忘？", "你覺得我們兩個人什麼時候「最有默契」？", "如果現在要設計一個只屬於我們兩個人的節日，那天一定要做什麼？", "你最喜歡我們相處時的哪一個小習慣或固定儀式？", "有沒有哪一刻，讓你突然覺得「還好身邊的人是你」？", "如果要用三個詞形容我們現在的關係氛圍，你會選哪三個？", "如果用兩種動物來比喻我們兩個人，你覺得我像什麼、你像什麼？", "我平常做哪一件很日常的事（例如開車、專心工作、吃東西），會讓你忍不住多看我兩眼？", "你覺得我們兩個最互補的地方是什麼？最像的地方又是什麼？", "有沒有哪次我無意間講的一句話，讓你開心了好幾天？", "如果明天突然可以請假一起去一個台灣縣市兩天一夜，你最想帶我去哪裡吃什麼？", "你覺得我們兩個人在一起的時候，誰比較像「大人」、誰比較像「小孩」？", "我身上有沒有哪一個味道（香水、洗髮精、或單純體味）是你最喜歡的？", "如果要你幫我在你手機裡的聯絡人取一個新綽號，你會改成什麼？"], "2": ["說好聽的話、陪伴、送禮物、幫忙做事、肢體擁抱——哪一種最能讓你感覺到被愛？", "對你來說，什麼是「真正的安全感」？具體會長什麼樣子？", "在感情裡，你需要多少「完全屬於自己一個人」的獨處時間？", "有沒有一件事是你在感情裡很需要，但平常不太好意思直說的？", "你覺得自己是一個容易吃醋的人嗎？什麼樣的情境最容易踩到你的點？", "上一段感情或過去的經驗，教會你關於「自己真正需要什麼」的一件事是什麼？", "你父母或原生家庭展現的愛情模式裡，有沒有哪一點是你想保留、哪一點是你想避開的？", "對你來說，「承諾」在實際生活行動中代表什麼，而不只是嘴上說說？", "當你對一件事情感到焦慮或沒自信時，你心裡其實最渴望聽到什麼？", "在我們在一起之後，你覺得你自己身上哪裡變得跟以前不一樣了？", "你覺得「兩個人在一起」最難拿捏的平衡是什麼？", "在別人面前，你最希望我怎麼介紹你，或怎麼跟你互動？", "你覺得你在感情裡，最容易不自覺重複出現的習慣或防禦模式是什麼？", "對你而言，理想的「高質感相處時間」是什麼樣子？", "關於金錢觀、存錢與花錢，你覺得伴侶之間最舒服的共識是什麼？", "有沒有什麼事，是你覺得「哪怕我沒說出口，也很希望你能懂」的？", "你覺得愛一個人時，最容易忽略掉的界線是什麼？", "如果可以問我一個問題、而且保證我會百分之百說實話，你現在最想問什麼？", "你覺得伴侶之間應該「什麼事都百分之百透明」，還是要保留一點「善意的隱私空間」？", "對你來說，一段長久的感情裡，「激情」、「友誼感」、「戰友默契」這三者怎麼排序？", "關於異性朋友的邊界感，你心裡最清楚的一條紅線畫在哪裡？", "如果我們對某一筆大額消費（例如買車、出國、家電）意見不同，你覺得最理性的決策方式是什麼？", "你覺得「在對方面前完全做自己」跟「為了對方微調自己」之間，比例大概怎麼抓最健康？", "你比較喜歡「儀式感滿滿的節日驚喜」，還是「平常日子裡隨手的小貼心」？", "如果有一天你發現我陷入某個盲點或壞習慣，你會希望用什麼方式提醒我？", "你覺得我們現在的相處裡，哪一個部分讓你覺得最安心、最不需要偽裝？"], "3": ["你心情不好的時候，希望我怎麼做？又有什麼事是希望我「千萬不要做」的？", "吵架或意見不同時，你比較需要先冷靜一下，還是希望當下講開？", "吵完架之後，什麼樣的和好方式最能讓你真正放下、不留疙瘩？", "我用哪一種語氣或表達方式說話時，會讓你覺得特別不舒服或有壓力？", "你有沒有曾經為了怕氣氛變僵，而把真正想說的話吞回去？", "在什麼情況下，會讓你覺得「自己好像沒有被好好聽見」？", "我很忙的時候，什麼樣的小舉動能讓你依然覺得「我心裡有你」？", "當你遇到麻煩或壓力爆表時，你通常比較需要我「給情緒安慰」還是「一起想辦法解決」？", "兩個人都很累、火氣都很大的時候，我們要不要約定一個「先暫停」的暗號？", "我有沒有哪個不經意的小舉動，曾讓你誤會或覺得不被在乎？", "你生病或超級累的時候，最希望我怎麼照顧你？", "你覺得我們在溝通上，做得最好的一點跟最需要一起練習的一點分別是什麼？", "你最欣賞我在面對生活一團糟、或遇到問題時的哪一種處理方式？", "有沒有哪一個瞬間，讓你覺得「你真的有把我放進心裡看懂」？", "我們意見完全相反的時候，你希望我們怎麼一起做出最後的決定？", "你有沒有一直想謝謝我、卻還沒正式說出口的一件事？", "你希望我多注意你日常生活中的哪個細節？", "你覺得我們之間，有沒有什麼話題是一直繞過去、但其實可以溫柔聊開的？", "假設未來我們住在一起，你最不能忍受的「生活習慣地雷」前三名是什麼？（例如牙膏怎麼擠、冷氣溫度、碗什麼時候洗）", "如果我們吵架到一半，有一方講出氣話，你希望事後怎麼修復那句話造成的刺？", "出門旅遊時，你是「行程排滿效率派」還是「睡到自然醒隨性派」？我們要怎麼搭才不會累？", "當兩個人對同一件事「一個很理性分析、一個正在情緒上」時，你覺得怎麼切回同一個頻道最快？", "如果我做了某件事讓你小委屈，但你當下沒說，我平常可以從哪個小跡象看出來？", "你覺得我什麼時候「太客氣」或「想太多」，其實可以直接跟你說就好？", "在我們平常的聊天裡，你最喜歡聊哪一類話題？（時事、幹話、彼此內心、還是未來計畫？）", "如果滿分 10 分，你覺得我們目前的「溝通順暢度」有幾分？差的那幾分可以怎麼一起補上？"], "4": ["有沒有哪一個瞬間，即使我就在你身邊，你還是突然覺得有點孤單？", "你最害怕在這段關係裡失去什麼？", "你有沒有曾經對我們的未來感到一點點不安？當時在擔心什麼？", "你覺得愛我這件事裡，最讓你覺得困難、需要磨合的地方是什麼？", "五年後，你想像中我們會住在什麼樣的地方、過著怎樣的日常？", "我們一起經歷過最難熬或最考驗默契的一段時間是什麼？", "如果以後我們遇到很大的低潮或瓶頸，什麼會讓你依然想緊握我的手一起走？", "對於結婚、成家、養寵物或未來的生活藍圖，你現在心裡最真實的想法是什麼？", "你有沒有曾經受過什麼傷，到現在偶爾還是會影響你相信別人或愛人的方式？", "和彼此的家人、朋友相處時，你最在意或最期待什麼？", "有沒有一件事，你很希望我們在接下來的一年裡可以一起完成？", "如果我未來遇到很大的人生難關，你最希望我記得你對我說的哪一句話？", "當我們都老了以後，你想像中我們最平凡但最幸福的一天會怎麼過？", "你覺得我身上有哪些潛力或優點，是我自己都沒發現、但你看得很清楚的？", "有沒有哪一個犧牲是你願意為我們做的，而哪一個底線是你絕對不想放棄的？", "如果我們可以一起培養一個長期的小習慣，當作屬於我們的秘密儀式，你會選什麼？", "十年後回頭看今天的我們，你希望我們會微笑著對彼此說什麼？", "聽完我們平時這麼多對話，有沒有一句你一直想對我說、卻總在等對的時機的話？", "如果未來遇到工作調動、搬家或職涯重大轉折，你覺得兩個人該怎麼一起權衡？", "想到雙方父母慢慢變老、需要照顧的未來，你心裡有什麼真實的想法或擔心嗎？", "對你來說，怎樣的伴侶才算是「可以一起過一輩子的神隊友」？", "如果幾年後我們進入平淡期、不再像熱戀那樣天天心動，你覺得我們要靠什麼維持熱度？", "你覺得在這段關係裡，我有幫你成為一個「更喜歡自己」的人嗎？", "關於未來的財務規劃（例如共同帳戶、各自管錢、買房或租房），你最理想的藍圖長什麼樣子？", "如果有一天我們必須經歷一段遠距離，你最需要我做到哪三件事來讓你安心？", "現在看著我，如果只能給這段關係許下一個明年一定要實現的願望，你會許什麼？"]}, "afterdark": {"1": ["我平常哪一個不經意的動作或表情，會讓你瞬間覺得很有魅力、甚至有點心癢？", "你覺得我什麼時候最性感：精心打扮的時候，還是剛洗完澡、剛睡醒的樣子？", "在所有親密接觸裡，你最喜歡被我親吻或輕撫的部位是哪裡？", "有沒有哪一次我們的約會或獨處，讓你當時心裡偷偷希望「時間停在這裡、只有我們兩個人」？", "你比較喜歡我們在燈光微暗、慢慢調情的氛圍，還是突然被熱情拉過去的瞬間？", "我穿哪一件衣服（或沒穿什麼風格的衣服）時，最容易讓你忍不住一直盯著看？", "你曾經有過打了一句很撩、很大膽的訊息給我，最後又默默刪掉的經驗嗎？那是什麼？", "如果今晚完全沒有計畫、也沒有任何打擾，你理想中的「微醺夜晚」會怎麼開場？", "你喜歡我用什麼樣的方式「暗示」你我想要了？直接說，還是靠肢體動作？", "關於誇獎你身材或魅力的話，哪一種說法會讓你特別開心、聽不膩？", "一天之中，你通常在什麼時間點最容易有感覺？（剛睡醒、午後慵懶、還是深夜？）", "回憶我們過去的親密時光，有哪一個畫面想起來還是會讓你臉紅心跳？", "你喜歡兩個人在親密之前，先有一段聊天、按摩或小酌暖身嗎？", "如果從 1 到 10 分來打分，此刻要你忍住不親我、繼續玩這個遊戲，有多難忍？", "視覺、聽覺（聲音與呼吸）、觸覺、嗅覺——哪一種感官最容易瞬間點燃你的開關？", "你喜歡被我「從背後抱住耳語」，還是「面對面看著眼睛慢慢靠近」？", "如果我們在外面約會（例如看電影或吃飯），你會喜歡那種偷偷牽手、小動作調情的刺激感嗎？", "親吻的時候，你偏好溫柔慢慢試探的吻，還是霸道一點、讓人喘不過氣的深吻？", "你覺得「音樂」或「香氛／燈光」對親密氣氛的加分大嗎？你理想中的背景氛圍是什麼？", "如果今天要選一款我們平常沒喝過的酒或飲料當作今晚的開場，你想喝哪一種？", "你喜歡我怎麼稱呼你會特別有感覺？（名字、寶貝、還是其他親密稱呼？）", "有沒有哪一個身體部位，其實你平常很少被誇獎，但被我稱讚或觸碰時會特別害羞開心？", "如果現在給對方 30 秒，只能用眼神和動作（不能說話）表達「我現在很想要你」，你會怎麼做？", "一起洗澡對你來說，是「單純放鬆的日常」，還是「很棒的前戲開場」？"], "2": ["在親密互動裡，你比較喜歡「自己主導節奏」，還是「完全交給我帶領」？", "有沒有哪一個前戲的細節，是你很喜歡、希望我以後多花一點時間停留的？", "你喜歡過程中我發出聲音、多說點悄悄話或情話，還是安靜專注感受彼此的呼吸？", "在親密的時候，我做哪一件事或哪一個眼神，會最容易讓你理智斷線？", "你有沒有曾經在某個完全意想不到的日常瞬間（例如看電影、開車、做飯），突然很想要我？", "對你來說，一場「滿分」的親密體驗，最重要的是節奏感、情感連結，還是新鮮感？", "如果我可以幫你實現一個「這週就能做到」的親密小願望，你會許什麼？", "關於彼此的身體敏感帶，有沒有哪一個地方是我還沒完全開發、其實你很有感覺的？", "你對「突如其來的熱情」接受度高嗎？喜歡哪一種形式的驚喜？", "在親密結束後的「事後溫存」，你最喜歡我怎麼陪你？（抱著聊聊天、幫你吹頭髮、還是靜靜相擁？）", "有沒有什麼在親密過程中的小舉動，其實會讓你有點分心或出戲，可以溫柔提醒我的？", "慢步調的溫柔纏綿，跟急切帶點霸道的熱情，你平常比較偏愛哪一種？還是看心情切換？", "你最喜歡哪一個姿勢或互動角度？是因為感覺最深，還是因為能看著彼此？", "如果現在關掉手機、拉上窗簾，你希望接下來的 30 分鐘怎麼發生？", "理性討論一下：如果兩個人剛好「一個想要、一個今天超累」，你覺得怎麼拒絕最不會傷到對方的自尊心？", "在親密過程中，你喜歡我直接問「這樣舒服嗎／要不要大力一點」，還是喜歡我靠觀察你的反應去抓？", "你覺得「快速、衝動的一次」跟「花上一兩個小時慢慢享受」相比，平常哪一種更讓你回味？", "有沒有某個親密動作，你其實很想幫我做、或想讓我幫你做，但還沒開口提過？", "你對於「開著一點小夜燈看清楚彼此」還是「全暗專注在觸感」比較偏好哪一種？", "在過程中，被對方抓著手、捧著臉、或是輕咬耳朵／脖子——哪一個最讓你起雞皮疙瘩？", "你覺得我們目前的親密頻率，對你來說是「剛剛好」、「還可以多一點」，還是看當週累不累？", "如果要在床上加一個「安全暗號」或「加速暗號」，你會想設定什麼可愛或好笑的詞？", "親密時，你比較喜歡身體緊緊貼在一起沒有縫隙，還是留一點距離能看著對方的表情？", "老實說，你覺得我哪一個親密技巧最讓你招架不住？可以給我打個分或一點升級建議嗎？"], "3": ["你有沒有一個藏在心裡、還沒跟我說過的私密幻想或情境？", "如果要挑一個「平常不會發生親密關係」的場景（例如度假飯店陽台、溫泉湯屋、車內），你最想嘗試哪裡？", "對於加入一點新元素（例如角色扮演、眼罩、情趣小物、特定服裝），你的好奇心或接受度大概在哪裡？", "在親密關係裡，有沒有什麼你想試試看、但一直不好意思先開口的事？", "你喜歡在耳邊聽我說什麼樣的「壞話」或私密告白？", "如果今晚交換平時的攻守角色（平常主動的變被動、被動的變主動），你會怎麼安排？", "你覺得我們兩個人在床事契合度上，最讓你上癮、最離不開的地方是什麼？", "有沒有哪一部電影或影集的親密橋段，曾讓你心裡想著「好想跟另一半試試看」？", "對你來說，什麼樣的親密界線是絕對不能碰的？知道彼此的安全界線反而能玩得更放心。", "如果可以設計一場只屬於我們的「兩天一夜私密逃亡旅行」，你會把夜晚怎麼排滿？", "你曾不曾做過跟我們有關的春夢？如果記得的話，偷偷告訴我一點細節？", "在完全信任彼此的前提下，你最想讓我看見你哪一種平常藏起來的樣子？", "這禮拜如果我偷偷準備一個只屬於深夜的小驚喜給你，你會希望偏浪漫溫柔，還是偏火辣刺激？", "聊到這裡，你現在心裡最想對我做的一件事是什麼？（可以說出來，也可以直接做 😉）", "如果今晚玩一個「15 分鐘完全服從遊戲」（在安全界線內），當主導者的時候，你會對另一方下什麼指令？", "對於「被矇住眼睛、完全不知道下一個觸碰會落在哪裡」的感官剝奪體驗，你會覺得緊張還是很興奮？", "如果有機會一起挑一件「只穿給對方看」的戰服或睡衣，你腦中第一個浮現的風格是什麼？", "你會喜歡在親密過程中，透過鏡子看到我們兩個人在一起的畫面嗎？", "關於「輕度支配與臣服（Dom/Sub）」的張力，你覺得自己內心偏向掌控對方、被對方掌控，還是兩邊都想試試？", "如果要你設計一個「只有我們兩個人的深夜賭注」（輸的人要答應一個親密要求），你會設什麼懲罰？", "有沒有什麼比較大膽、平常看起來很正經的你絕對不會說出口，但其實偷偷覺得很性感的癖好？", "對你來說，「性」跟「愛」在我們之間是怎麼互相影響的？有沒有哪一次親密讓你覺得心靈特別靠近？", "如果我們要列一張「兩個人想一起解鎖的 18+ 願望清單」，你現在立刻會寫下哪兩項？", "如果現在立刻結束這個卡牌遊戲，你希望我先對你做的第一個動作是什麼？"]}};
 
 const DECK_META = {
@@ -901,6 +994,55 @@ function safeSessionSet(key, val) {
   } catch {}
 }
 
+// ===== Web Crypto API (PBKDF2-SHA256 + AES-256-GCM) =====
+function bytesToB64(bytes) {
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin);
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64.trim());
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+async function deriveAesKey(passphrase, salt) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+async function encryptSecret(plainText, passphrase) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAesKey(passphrase, salt);
+  const cipherBuf = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(plainText)
+  );
+  return `v1:${bytesToB64(salt)}:${bytesToB64(iv)}:${bytesToB64(new Uint8Array(cipherBuf))}`;
+}
+async function decryptSecret(cipherStr, passphrase) {
+  const parts = (cipherStr || "").trim().split(":");
+  if (parts.length !== 4 || parts[0] !== "v1") throw new Error("密文格式不正確");
+  const salt = b64ToBytes(parts[1]);
+  const iv = b64ToBytes(parts[2]);
+  const ct = b64ToBytes(parts[3]);
+  const key = await deriveAesKey(passphrase, salt);
+  const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  return new TextDecoder().decode(plainBuf);
+}
+
 function detectGitHubFromLocation() {
   const host = window.location.hostname || "";
   const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
@@ -919,22 +1061,24 @@ function parseHashParams() {
     owner: params.get("owner") || "",
     repo: params.get("repo") || "",
     path: params.get("path") || "",
-    token: params.get("token") || ""
+    token: params.get("token") || "",
+    key: params.get("k") || ""
   };
 }
 
-function initGhConfig() {
+const initialHash = parseHashParams();
+
+function initGhConfigSync() {
   const detected = detectGitHubFromLocation();
   const savedLocal = safeGet(STORAGE_KEYS.gh, {});
   const savedSession = safeSessionGet(STORAGE_KEYS.gh, {});
-  const fromHash = parseHashParams();
   const cfg = {
-    owner: fromHash.owner || savedSession.owner || savedLocal.owner || detected.owner || "",
-    repo: fromHash.repo || savedSession.repo || savedLocal.repo || detected.repo || "",
-    path: fromHash.path || savedSession.path || savedLocal.path || "progress.json",
-    token: fromHash.token || savedSession.token || savedLocal.token || ""
+    owner: initialHash.owner || savedSession.owner || savedLocal.owner || detected.owner || "",
+    repo: initialHash.repo || savedSession.repo || savedLocal.repo || detected.repo || "",
+    path: initialHash.path || savedSession.path || savedLocal.path || "progress.json",
+    token: initialHash.token || savedSession.token || savedLocal.token || ""
   };
-  if (fromHash.token) {
+  if (initialHash.token) {
     safeSessionSet(STORAGE_KEYS.gh, cfg);
     try {
       history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -943,7 +1087,7 @@ function initGhConfig() {
   return cfg;
 }
 
-let ghConfig = initGhConfig();
+let ghConfig = initGhConfigSync();
 let syncState = {
   status: "idle",
   lastSyncedAt: null,
@@ -970,7 +1114,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
 }
 
 function utf8ToBase64(str) {
@@ -998,8 +1142,9 @@ function setSyncStatus(status, errMsg = "") {
 
   const cardTag = $("cardStatusTag");
   if (cardTag) {
-    if (!isGhConfigured()) cardTag.textContent = "📱 本機暫存";
-    else if (status === "syncing") cardTag.textContent = "☁️ 同步中...";
+    if (!isGhConfigured()) {
+      cardTag.textContent = ENCRYPTED_TOKEN ? "🔒 待短密碼解鎖" : "📱 本機暫存";
+    } else if (status === "syncing") cardTag.textContent = "☁️ 同步中...";
     else if (status === "ok") cardTag.textContent = "☁️ 已同步 GitHub";
     else if (status === "err") cardTag.textContent = "⚠️ 同步失敗";
   }
@@ -1009,8 +1154,16 @@ function setSyncStatus(status, errMsg = "") {
 function updateSyncStatusBox() {
   const box = $("syncStatusText");
   if (!box) return;
+  const unlockBox = $("unlockBox");
+  if (unlockBox) {
+    unlockBox.style.display = ENCRYPTED_TOKEN ? "block" : "none";
+  }
   if (!isGhConfigured()) {
-    box.innerHTML = "狀態：<strong>本機暫存模式</strong>（無痕關閉後紀錄會消失，填妥下方設定即可開啟 GitHub 同步）";
+    if (ENCRYPTED_TOKEN) {
+      box.innerHTML = "狀態：<strong>已嵌入加密密文（尚未解鎖）</strong><br>請輸入短密碼，或直接用 <code>#k=短密碼</code> 連結開啟。";
+    } else {
+      box.innerHTML = "狀態：<strong>本機暫存模式</strong><br>點下方「產生加密密文」將 PAT 加密寫入 <code>index.html</code> 即可啟用短連結同步。";
+    }
     return;
   }
   const timeStr = syncState.lastSyncedAt
@@ -1024,6 +1177,25 @@ function updateSyncStatusBox() {
     box.innerHTML = `狀態：<strong style="color:var(--danger)">同步失敗</strong><br>原因：${syncState.lastError}`;
   } else {
     box.innerHTML = `狀態：已填寫設定，等待同步（${ghConfig.owner}/${ghConfig.repo}）`;
+  }
+}
+
+async function unlockWithPassphrase(passphrase, silent = false) {
+  if (!ENCRYPTED_TOKEN) {
+    if (!silent) showToast("尚未在 index.html 填入加密密文");
+    return false;
+  }
+  try {
+    const plainToken = await decryptSecret(ENCRYPTED_TOKEN, passphrase);
+    ghConfig.token = plainToken.trim();
+    safeSessionSet(STORAGE_KEYS.gh, ghConfig);
+    if (!silent) showToast("🔓 解鎖成功！正在同步進度...");
+    await pullFromGitHub(silent);
+    return true;
+  } catch {
+    setSyncStatus("err", "短密碼錯誤，無法解密");
+    if (!silent) showToast("❌ 短密碼錯誤，請再試一次");
+    return false;
   }
 }
 
@@ -1246,7 +1418,9 @@ function updateHeaderStats() {
     0
   );
   const total = totalBase + state.custom.length;
-  const modeLabel = isGhConfigured() ? "☁️ GitHub 同步" : "📱 本機模式";
+  const modeLabel = isGhConfigured()
+    ? "☁️ GitHub 同步"
+    : ENCRYPTED_TOKEN ? "🔒 待短密碼解鎖" : "📱 本機模式";
   $("deckSubtitle").textContent = `共 ${total} 題・已聊 ${state.played.length} 題（${modeLabel}）`;
   $("playedCount").textContent = state.played.length;
 }
@@ -1445,7 +1619,7 @@ $("btnAgeConfirm").onclick = () => {
   if (state.pendingDeck) switchDeck(state.pendingDeck);
 };
 
-// Anti-accidental tap: only tapping card BACK draws a card; once flipped, use Draw button
+// Anti-accidental tap
 $("cardBackFace").onclick = () => drawNextCard();
 $("btnDraw").onclick = drawNextCard;
 
@@ -1481,11 +1655,67 @@ $("btnSyncModal").onclick = () => {
   $("ghRepo").value = ghConfig.repo;
   $("ghPath").value = ghConfig.path || "progress.json";
   $("ghToken").value = ghConfig.token;
+  if (!ENCRYPTED_TOKEN) {
+    $("cryptoPanel").open = true;
+  }
   updateSyncStatusBox();
   $("syncModal").classList.add("show");
 };
 $("btnSyncClose").onclick = () => $("syncModal").classList.remove("show");
 
+// Quick unlock with short password
+$("btnUnlockNow").onclick = async () => {
+  const pass = $("unlockPassInput").value.trim();
+  if (!pass) {
+    showToast("請輸入短密碼");
+    return;
+  }
+  const ok = await unlockWithPassphrase(pass, false);
+  if (ok) $("unlockPassInput").value = "";
+};
+
+function copyShortLinkFor(pass) {
+  if (!pass) {
+    showToast("請先輸入短密碼");
+    return;
+  }
+  const baseUrl = window.location.origin + window.location.pathname;
+  const shareUrl = `${baseUrl}#k=${encodeURIComponent(pass)}`;
+  navigator.clipboard.writeText(shareUrl)
+    .then(() => showToast("🔗 已複製短連結！可貼進 LINE 記事本"))
+    .catch(() => prompt("複製以下短連結：", shareUrl));
+}
+
+$("btnCopyShortLink").onclick = () => copyShortLinkFor($("unlockPassInput").value.trim());
+$("btnCopyGenShortLink").onclick = () => copyShortLinkFor($("genPass").value.trim());
+
+// Local AES cipher generator
+$("btnGenCipher").onclick = async () => {
+  const pat = $("genPat").value.trim();
+  const pass = $("genPass").value.trim();
+  if (!pat || !pass) {
+    showToast("請填寫 PAT 與短密碼");
+    return;
+  }
+  try {
+    const cipher = await encryptSecret(pat, pass);
+    $("genOutput").value = cipher;
+    $("genResultWrap").style.display = "block";
+    showToast("🔐 已產生加密密文！請貼入 index.html");
+  } catch (err) {
+    showToast("加密失敗：" + err.message);
+  }
+};
+
+$("btnCopyCipher").onclick = () => {
+  const val = $("genOutput").value;
+  if (!val) return;
+  navigator.clipboard.writeText(val)
+    .then(() => showToast("📋 已複製密文！請貼進 ENCRYPTED_TOKEN"))
+    .catch(() => prompt("複製以下密文：", val));
+};
+
+// Manual connect
 $("btnGhConnect").onclick = async () => {
   ghConfig.owner = $("ghOwner").value.trim();
   ghConfig.repo = $("ghRepo").value.trim();
@@ -1520,36 +1750,10 @@ $("btnGhConnect").onclick = async () => {
 
 $("btnGhPullNow").onclick = () => {
   if (!isGhConfigured()) {
-    showToast("請先填寫設定並按連線");
+    showToast("尚未連線或尚未解鎖");
     return;
   }
   pullFromGitHub(false);
-};
-
-$("btnGhCopyLink").onclick = async () => {
-  const owner = $("ghOwner").value.trim() || ghConfig.owner;
-  const repo = $("ghRepo").value.trim() || ghConfig.repo;
-  const path = ($("ghPath").value.trim() || ghConfig.path || "progress.json").replace(/^\/+/, "");
-  const token = $("ghToken").value.trim() || ghConfig.token;
-  if (!owner || !repo || !token) {
-    showToast("請先填寫 Owner、Repo 與 Token");
-    return;
-  }
-  const baseUrl = window.location.origin + window.location.pathname;
-  const detected = detectGitHubFromLocation();
-  const params = new URLSearchParams();
-  if (owner !== detected.owner) params.set("owner", owner);
-  if (repo !== detected.repo) params.set("repo", repo);
-  if (path !== "progress.json") params.set("path", path);
-  params.set("token", token);
-  const shareUrl = `${baseUrl}#${params.toString()}`;
-
-  try {
-    await navigator.clipboard.writeText(shareUrl);
-    showToast("🔗 已複製專屬無痕連結！快貼進 LINE 記事本");
-  } catch {
-    prompt("複製以下專屬無痕連結：", shareUrl);
-  }
 };
 
 // Played History Modal
@@ -1685,12 +1889,22 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-renderAll();
-if (isGhConfigured()) {
-  pullFromGitHub(true);
-} else {
-  setSyncStatus("idle");
+// Boot sequence
+async function boot() {
+  renderAll();
+  if (initialHash.key && ENCRYPTED_TOKEN) {
+    try {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch {}
+    await unlockWithPassphrase(initialHash.key, true);
+  } else if (isGhConfigured()) {
+    await pullFromGitHub(true);
+  } else {
+    setSyncStatus("idle");
+  }
 }
+
+boot();
 </script>
 </body>
 </html>

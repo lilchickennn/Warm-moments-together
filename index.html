@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>深刻對話卡牌｜Fennel &amp; Jason 雲端同步版</title>
+<title>Fennel &amp; Jason 對話卡牌｜雲端同步版</title>
 <style>
   :root {
     --bg: #FAF6F0;
@@ -724,7 +724,7 @@
   <!-- Topbar -->
   <header class="topbar">
     <div class="brand">
-      <h1>Fennel &amp; Jason 深刻卡牌</h1>
+      <h1>Fennel &amp; Jason 對話卡牌</h1>
       <span id="deckSubtitle">共 276 題・載入中...</span>
     </div>
     <div class="top-actions">
@@ -739,9 +739,9 @@
 
   <!-- Deck Switcher -->
   <nav class="deck-tabs">
-    <button class="deck-tab active" data-deck="mtw2">✨ 認識一個人 2<br><small>道具卡互動</small></button>
-    <button class="deck-tab" data-deck="mtl">💗 愛上一個人<br><small>盲抽／挑題</small></button>
-    <button class="deck-tab" data-deck="afterdark">🌙 深夜限定版<br><small>18+ 升溫</small></button>
+    <button class="deck-tab active" data-deck="mtw2">✨ 聊聊自己<br><small>道具卡互動</small></button>
+    <button class="deck-tab" data-deck="mtl">💗 聊聊我們<br><small>盲抽／挑題</small></button>
+    <button class="deck-tab" data-deck="afterdark">🚗 開車區<br><small>18+ 升溫</small></button>
   </nav>
 
   <!-- Level Pills -->
@@ -756,7 +756,7 @@
       <div class="card-inner" id="cardInner">
         <div class="card-face card-back">
           <div class="emblem" id="backEmblem">✨</div>
-          <div class="back-title" id="backTitle">深刻地認識一個人 2</div>
+          <div class="back-title" id="backTitle">聊聊自己</div>
           <div class="back-sub" id="backSub">點擊卡片或下方按鈕抽出題目</div>
         </div>
         <div class="card-face card-front">
@@ -769,7 +769,7 @@
             <div class="prop-banner" id="propBanner"></div>
           </div>
           <div class="card-footer">
-            <span id="cardDeckLabel">深刻地認識一個人 2</span>
+            <span id="cardDeckLabel">聊聊自己</span>
             <span id="remainingLabel">本區未聊 0 張</span>
           </div>
         </div>
@@ -807,11 +807,11 @@
 <!-- 18+ Confirm Modal -->
 <div class="modal-backdrop center" id="ageModal">
   <div class="modal">
-    <h2>🌙 進入《深夜對話限定版》</h2>
+    <h2>🚗 進入《開車區》</h2>
     <p>本系列包含 18 歲以上伴侶限定的親密、情慾與感官探索提問。任何時候都能點「留到下次」把題目放回未聊牌堆。</p>
     <div class="modal-actions">
       <button class="secondary-btn" style="flex:1" id="btnAgeCancel">先回上一頁</button>
-      <button class="primary-btn" style="flex:1" id="btnAgeConfirm">進入深夜模式</button>
+      <button class="primary-btn" style="flex:1" id="btnAgeConfirm">進入開車區</button>
     </div>
   </div>
 </div>
@@ -890,9 +890,9 @@
     <div class="field">
       <label>所屬系列</label>
       <select id="customDeck">
-        <option value="mtw2">深刻地認識一個人 2</option>
-        <option value="mtl">深刻地愛上一個人</option>
-        <option value="afterdark">深夜對話限定版 (18+)</option>
+        <option value="mtw2">聊聊自己</option>
+        <option value="mtl">聊聊我們</option>
+        <option value="afterdark">開車區 (18+)</option>
       </select>
     </div>
     <div class="field">
@@ -916,12 +916,12 @@
     <h2>📖 玩法與同步說明</h2>
     <p><strong>☁️ GitHub 雲端同步（無痕模式）：</strong>點右上角 ☁️ 輸入 Fine-grained PAT 後，點「複製專屬無痕連結」存進 LINE 記事本。兩支手機同時開也沒問題，系統會在寫入前自動合併最新進度並處理衝突，且每 20 秒與切回畫面時自動拉取最新進度。</p>
     <p><strong>🎲 混合隨機模式：</strong>把該系列所有星等／愛心／階段混在一起抽，卡片左上角會標示該題原本的等級。</p>
-    <p><strong>✨ 深刻地認識一個人 2（道具卡）：</strong>每切換等級，Fennel 與 Jason 各重置一次道具卡。<br>
+    <p><strong>✨ 聊聊自己（道具卡）：</strong>每切換等級，Fennel 與 Jason 各重置一次道具卡。<br>
       • <strong>🔄 反轉卡：</strong>把題目意思反過來答。<br>
       • <strong>👉 指定卡：</strong>這題改由另一位回答。<br>
       • <strong>⏭️ 跳過卡：</strong>直接換下一題（原題放回未聊）。
     </p>
-    <p><strong>💗 深刻地愛上一個人 / 🌙 深夜限定版：</strong>支援「🎲 盲抽」與「📋 自由挑題」，已聊過的題目會呈現半透明標記。</p>
+    <p><strong>💗 聊聊我們 / 🚗 開車區：</strong>支援「🎲 盲抽」與「📋 自由挑題」，已聊過的題目會呈現半透明標記。</p>
     <div class="modal-actions">
       <button class="primary-btn" style="flex:1" id="btnHelpClose">我知道了</button>
     </div>
@@ -935,7 +935,7 @@ const BASE_DATA = {"mtw2": {"1": ["如果明天突然多出一天完全不用工
 
 const DECK_META = {
   mtw2: {
-    name: "深刻地認識一個人 2",
+    name: "聊聊自己",
     emblem: "✨",
     theme: "theme-mtw2",
     levels: [
@@ -947,7 +947,7 @@ const DECK_META = {
     ]
   },
   mtl: {
-    name: "深刻地愛上一個人",
+    name: "聊聊我們",
     emblem: "💗",
     theme: "theme-mtl",
     levels: [
@@ -959,8 +959,8 @@ const DECK_META = {
     ]
   },
   afterdark: {
-    name: "深夜對話限定版",
-    emblem: "🌙",
+    name: "開車區",
+    emblem: "🚗",
     theme: "theme-afterdark",
     levels: [
       { id: "mix", label: "🎲 混合隨機", short: "混合" },
@@ -1016,16 +1016,38 @@ function parseHashParams() {
   };
 }
 
+function safeSessionGet(key, fallback) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function safeSessionSet(key, val) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(val));
+  } catch {}
+}
+
 function initGhConfig() {
   const detected = detectGitHubFromLocation();
-  const saved = safeGet(STORAGE_KEYS.gh, {});
+  const savedLocal = safeGet(STORAGE_KEYS.gh, {});
+  const savedSession = safeSessionGet(STORAGE_KEYS.gh, {});
   const fromHash = parseHashParams();
-  return {
-    owner: fromHash.owner || saved.owner || detected.owner || "",
-    repo: fromHash.repo || saved.repo || detected.repo || "",
-    path: fromHash.path || saved.path || "progress.json",
-    token: fromHash.token || saved.token || ""
+  const cfg = {
+    owner: fromHash.owner || savedSession.owner || savedLocal.owner || detected.owner || "",
+    repo: fromHash.repo || savedSession.repo || savedLocal.repo || detected.repo || "",
+    path: fromHash.path || savedSession.path || savedLocal.path || "progress.json",
+    token: fromHash.token || savedSession.token || savedLocal.token || ""
   };
+  if (fromHash.token) {
+    safeSessionSet(STORAGE_KEYS.gh, cfg);
+    try {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch {}
+  }
+  return cfg;
 }
 
 let ghConfig = initGhConfig();
@@ -1417,7 +1439,7 @@ function renderSubPanel() {
     panel.innerHTML = `
       <div class="heat-wrap">
         <div class="heat-top">
-          <span>🔥 深夜升溫（本區已聊 ${playedHere} / ${total}）</span>
+          <span>🔥 開車升溫（本區已聊 ${playedHere} / ${total}）</span>
           <div class="seg-ctrl">
             <button class="seg-btn ${state.mode === 'blind' ? 'active' : ''}" id="btnModeBlind">🎲 盲抽</button>
             <button class="seg-btn ${state.mode === 'browse' ? 'active' : ''}" id="btnModeBrowse">📋 挑題</button>
@@ -1699,6 +1721,7 @@ $("btnGhConnect").onclick = async () => {
     return;
   }
   safeSet(STORAGE_KEYS.gh, ghConfig);
+  safeSessionSet(STORAGE_KEYS.gh, ghConfig);
 
   // Merge any local played items that happened before connecting
   const localPlayedSnapshot = state.played.slice();

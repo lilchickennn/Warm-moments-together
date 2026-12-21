@@ -1,9 +1,15 @@
 {
-  "played": [],
+  "played": [
+    {
+      "deck": "afterdark",
+      "levelId": "2",
+      "text": "對你來說，一場「滿分」的親密體驗，最重要的是節奏感、情感連結，還是新鮮感？"
+    }
+  ],
   "custom": [],
   "players": [
     "Fennel",
     "Jason"
   ],
-  "updatedAt": "2026-12-19T23:56:40.161Z"
+  "updatedAt": "2026-12-21T11:31:31.012Z"
 }
